@@ -350,10 +350,14 @@ body.sel-mode main{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .gen-toggle input::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
 .gen-toggle input:checked{background:#30d158}
 .gen-toggle input:checked::after{transform:translateX(17px)}
-.gen-run{width:100%;height:50px;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:8px}
-.gen-run:active{filter:brightness(.94)}
+.gen-run{width:100%;height:50px;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:8px}.gen-run:active{filter:brightness(.94)}
 .gen-run[disabled]{opacity:.55;pointer-events:none}
-.gen-status{font-size:13.5px;color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.gen-queue{font-size:12.5px;color:var(--text3);padding:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gen-queue[hidden]{display:none}
+.gen-queue span{background:var(--chip);border-radius:9px;padding:3px 9px;white-space:nowrap}
+.gen-queue b{color:var(--text2);font-weight:600}
+.gen-note{font-size:12.5px;color:var(--text3);line-height:1.5}
+.gen-status{font-size:13.5px;color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .gen-status .spinner{width:16px;height:16px;border-width:2px}
 .gen-preview{display:flex;align-items:center;justify-content:center;background:var(--bg2);border-radius:12px;min-height:120px;overflow:hidden}
 .gen-preview img{max-width:100%;max-height:min(70vh,720px);object-fit:contain;cursor:zoom-in}
@@ -548,7 +552,8 @@ const I18N = {
     genFail: '생성이 실패했습니다', genNeedPrompt: '프롬프트를 입력해 주세요', genNeedImage: '참조 사진을 올려 주세요',
     genDownload: '다운로드', genOpenLib: '보관함에서 보기', genUploaded: '갤러리에 올렸습니다',
     genQueue: '대기열에 넣었습니다', genAuth: '패스코드가 서버와 맞지 않습니다', genHuman: '사람이 PC를 쓰는 중이라 잠시 거부됐습니다',
-    genQueueFull: '대기열이 가득 찼습니다', genFetchFail: '결과 이미지를 받지 못했습니다', genOfflineHint: '서버 주소를 확인하고 PC의 Tailscale 연결을 보세요'
+    genQueueFull: '대기열이 가득 찼습니다', genFetchFail: '결과 이미지를 받지 못했습니다', genOfflineHint: '서버 주소를 확인하고 PC의 Tailscale 연결을 보세요',
+    genRunningBtn: '생성 중…', genRunningOne: '실행 중 1건', genQueuedN: n => `대기 ${n}건`,
   },
   ru: {
     appTitle: 'Медиатека', library: 'Медиатека', favorites: 'Избранное', yearsMonths: 'Год/Месяц',
@@ -592,7 +597,8 @@ const I18N = {
     genFail: 'Не удалось сгенерировать', genNeedPrompt: 'Введите промпт', genNeedImage: 'Добавьте референс-фото',
     genDownload: 'Скачать', genOpenLib: 'Открыть в медиатеке', genUploaded: 'Загружено в галерею',
     genQueue: 'Добавлено в очередь', genAuth: 'Код-пароль не совпадает с сервером', genHuman: 'PC занят человеком, попробуйте позже',
-    genQueueFull: 'Очередь заполнена', genFetchFail: 'Не удалось получить результат', genOfflineHint: 'Проверьте адрес сервера и Tailscale на PC'
+    genQueueFull: 'Очередь заполнена', genFetchFail: 'Не удалось получить результат', genOfflineHint: 'Проверьте адрес сервера и Tailscale на PC',
+    genRunningBtn: 'Генерация…', genRunningOne: 'Выполняется: 1', genQueuedN: n => `В очереди: ${n}`,
   },
   en: {
     appTitle: 'Photos', library: 'Library', favorites: 'Favorites', yearsMonths: 'Years/Months',
@@ -636,7 +642,8 @@ const I18N = {
     genFail: 'Generation failed', genNeedPrompt: 'Please enter a prompt', genNeedImage: 'Please add a reference photo',
     genDownload: 'Download', genOpenLib: 'View in library', genUploaded: 'Uploaded to gallery',
     genQueue: 'Queued', genAuth: 'Passcode does not match the server', genHuman: 'The PC is in use by a person, try later',
-    genQueueFull: 'Queue is full', genFetchFail: 'Could not fetch the result image', genOfflineHint: 'Check the server address and Tailscale on the PC'
+    genQueueFull: 'Queue is full', genFetchFail: 'Could not fetch the result image', genOfflineHint: 'Check the server address and Tailscale on the PC',
+    genRunningBtn: 'Generating…', genRunningOne: '1 running', genQueuedN: n => `${n} queued`,
   }
 };
 
@@ -861,6 +868,7 @@ async function openGallery() {
   $('#app').hidden = false;
   renderShell();
   await loadManifest();
+  syncGenStatus({ force: true });
   setTimeout(() => { lock.hidden = true; }, 400);
 }
 
@@ -1520,10 +1528,28 @@ const gen = {
   seed: localStorage.getItem(GEN_LS.seed) || '',
   prompt: localStorage.getItem(GEN_LS.prompt) || '',
   refs: [], phase: 'idle', jobId: null, startedAt: 0, elapsedSec: 0,
-  resultUrl: null, resultName: '', uploaded: false, error: '', checked: false
+  resultUrl: null, resultName: '', uploaded: false, error: '', checked: false,
+  queue: { queued: 0, running: 0 }, pollCount: 0
 };
 if (!GEN_MODELS.some(m => m.id === gen.model)) gen.model = 'chroma';
 const genModelSteps = () => (GEN_MODELS.find(m => m.id === gen.model) || GEN_MODELS[0]).steps;
+
+/* the running job survives a reload, a tab switch and another window:
+   the id (and what it was asked for) sits in localStorage, the truth lives on the node */
+const JOB_LS = 'ainus.gen.job';
+const GEN_STALE_MS = 45 * 60 * 1000;
+function loadGenJob() {
+  try {
+    const v = JSON.parse(localStorage.getItem(JOB_LS) || 'null');
+    return (v && typeof v === 'object' && v.id) ? v : null;
+  } catch (e) { return null; }
+}
+function saveGenJob(patch) {
+  const cur = Object.assign(loadGenJob() || {}, patch, { savedAt: Date.now() });
+  try { localStorage.setItem(JOB_LS, JSON.stringify(cur)); } catch (e) { }
+  return cur;
+}
+function clearGenJob() { try { localStorage.removeItem(JOB_LS); } catch (e) { } }
 
 function genUrl(path) { return gen.server.replace(/\/+$/, '') + path; }
 async function genFetch(path, opts = {}) {
@@ -1586,7 +1612,8 @@ function renderGenerate() {
         <div class="gen-chips"><button class="gen-chip" id="genNegFill">${t('genNegFill')}</button><button class="gen-chip" id="genNegClear">${t('genNegClear')}</button></div>
       </div>
       <label class="gen-toggle"><input type="checkbox" id="genUpload" ${gen.upload ? 'checked' : ''}><span>${t('genUpload')}</span></label>
-      <button class="gen-run" id="genRun">🚀 ${t('genRun')}</button>
+      <div class="gen-queue" id="genQueue" hidden></div>
+      <button class="gen-run" id="genRun" ${gen.phase === 'running' ? 'disabled' : ''}>🚀 ${t(gen.phase === 'running' ? 'genRunningBtn' : 'genRun')}</button>
     </section>
     <section class="gen-card">
       <div class="gen-status" id="genStatus"></div>
@@ -1596,7 +1623,9 @@ function renderGenerate() {
   </div>`;
   wireGenerate();
   paintGenResult();
+  paintGenQueue();
   if (!gen.checked) genHealth();
+  syncGenStatus();
 }
 
 function wireGenerate() {
@@ -1737,7 +1766,9 @@ function paintGenResult() {
   const st = $('#genStatus'), pv = $('#genPreview'), ac = $('#genActions');
   if (!st || !pv || !ac) return;
   if (gen.phase === 'running') {
-    st.innerHTML = `<div class="spinner"></div><span>${t('genRunning', { s: genElapsed() })}</span>`;
+    const q = gen.queue || { queued: 0, running: 0 };
+    const extra = (q.queued ? `<span class="gen-badge" style="height:22px;font-size:11.5px">${escapeHtml(t('genQueuedN', q.queued))}</span>` : '');
+    st.innerHTML = `<div class="spinner"></div><span>${t('genRunning', { s: genElapsed() })}</span>${extra}`;
     pv.innerHTML = `<div class="gen-empty">${t('genWait')}</div>`;
     ac.innerHTML = '';
     return;
@@ -1795,7 +1826,7 @@ async function genStart() {
     body.image_name = gen.refs[0].name;
   }
   gen.phase = 'running'; gen.error = ''; gen.jobId = null; gen.resultUrl = null;
-  gen.uploaded = false; gen.startedAt = Date.now(); gen.pollFails = 0;
+  gen.uploaded = false; gen.startedAt = Date.now(); gen.pollFails = 0; gen.pollCount = 0;
   renderGenerate();
   try {
     const res = await genFetch('/generate', {
@@ -1805,17 +1836,27 @@ async function genStart() {
     if (!res.ok) throw new Error(genErrText(res.status, j));
     gen.jobId = j.job_id || j.id || (j.job && j.job.id);
     if (!gen.jobId) throw new Error('no_job_id');
+    saveGenJob({ id: gen.jobId, model: gen.model, prompt, size: gen.size, steps, upload: !!gen.upload,
+                 refs: gen.refs.length, startedAt: gen.startedAt, state: 'queued' });
     genPoll();
   } catch (err) {
+    clearGenJob();
     genFail(err);
   }
 }
+
+/* the node answers a full queue quickly; polling every 1.5s of a multi-minute job is
+   wasted traffic, so it eases off after the first half minute and stops while the tab
+   is hidden (the next return syncs once, then polling picks up again) */
+function genPollEvery() { return (gen.pollCount || 0) < 20 ? 1500 : 3000; }
 
 function genPoll() {
   clearTimeout(gen.timer);
   gen.timer = setTimeout(async () => {
     if (!gen.jobId) return;
     if (gen.phase !== 'running') return;
+    if (document.hidden) { gen.timer = setTimeout(genPoll, 2500); return; }
+    gen.pollCount = (gen.pollCount || 0) + 1;
     try {
       const res = await genFetch('/jobs/' + encodeURIComponent(gen.jobId));
       if (!res.ok) throw new Error('jobs ' + res.status);
@@ -1826,7 +1867,10 @@ function genPoll() {
         await genFinish(job, st);
         return;
       }
+      const pos = Number(job.queue_position) || 0;
+      if (pos > 1) gen.queue = { queued: pos - 1, running: 1 };
       paintGenResult();
+      paintGenQueue();
       genPoll();
     } catch (err) {
       gen.pollFails = (gen.pollFails || 0) + 1;
@@ -1834,34 +1878,167 @@ function genPoll() {
       paintGenResult();
       genPoll();
     }
-  }, 1500);
+  }, genPollEvery());
 }
 
-async function genFinish(job, st) {
-  gen.elapsedSec = genElapsed();
-  if (st !== 'done') {
-    genFail(new Error(job.error || st));
-    return;
-  }
-  const name = job.output || job.file || job.filename || String(job.url || '').split('/').pop();
-  if (!name) { genFail(new Error('no_output')); return; }
-  let url = '';
+async function outputUrlFor(name) {
   for (const p of ['/outputs/', '/files/']) {
     try {
       const r = await genFetch(p + encodeURIComponent(name));
       if (!r.ok) continue;
       const blob = await r.blob();
-      url = URL.createObjectURL(blob);
-      break;
+      return URL.createObjectURL(blob);
     } catch (e) { }
   }
-  if (!url) { genFail(new Error(t('genFetchFail'))); return; }
+  return '';
+}
+
+async function genFinish(job, st) {
+  gen.elapsedSec = genElapsed();
+  if (st !== 'done') {
+    clearGenJob();
+    genFail(new Error(job.error || st));
+    return;
+  }
+  const name = job.output || job.file || job.filename || String(job.url || '').split('/').pop();
+  if (!name) { clearGenJob(); genFail(new Error('no_output')); return; }
+  const url = await outputUrlFor(name);
+  if (!url) { clearGenJob(); genFail(new Error(t('genFetchFail'))); return; }
   gen.resultUrl = url;
   gen.resultName = name;
-  gen.uploaded = !!(job.gallery && job.gallery.ok) || !!gen.upload;
+  gen.uploaded = !!(job.gallery && job.gallery.ok) || !!(job.upload_gallery) || !!gen.upload;
   gen.phase = 'done';
+  gen.jobId = job.id || gen.jobId;
+  saveGenJob({ id: gen.jobId, state: 'done', output: name, uploaded: !!gen.uploaded,
+               elapsedSec: gen.elapsedSec, model: job.model || gen.model });
   renderGenerate();
   if (gen.upload) refreshManifestQuiet();
+}
+
+/* ------------------------------------------- pick a running job back up, any window */
+let genSyncAt = 0, genSyncBusy = false;
+
+async function genQueueSnapshot() {
+  try {
+    const res = await genFetch('/health');
+    if (!res.ok) return null;
+    const j = await res.json();
+    const q = j.queue || {};
+    gen.queue = { queued: Number(q.queued) || 0, running: Number(q.running) || 0 };
+    gen.checked = true;
+    const badge = $('#genBadge');
+    if (badge) { badge.className = 'gen-badge on'; badge.textContent = t('genOnline'); }
+    return j;
+  } catch (e) { return null; }
+}
+function paintGenQueue() {
+  const box = $('#genQueue');
+  if (!box) return;
+  const q = gen.queue || { queued: 0, running: 0 };
+  const bits = [];
+  if (q.running) bits.push(`<span>${t('genRunningOne')}</span>`);
+  if (q.queued) bits.push(`<span>${t('genQueuedN', q.queued)}</span>`);
+  box.innerHTML = bits.join('');
+  box.hidden = bits.length === 0;
+}
+
+/* Reads the node once (health + the job record), then puts the tab back into the
+   state it really is in: running (polling resumed), done (result + gallery), gone. */
+async function syncGenStatus(opts = {}) {
+  if (genSyncBusy) return;
+  const now = Date.now();
+  if (!opts.force && now - genSyncAt < 4000) return;
+  genSyncAt = now; genSyncBusy = true;
+  try {
+    const health = await genQueueSnapshot();
+    if (health === null) { paintGenQueue(); return; }
+    const saved = loadGenJob();
+    let jobId = gen.phase === 'running' ? gen.jobId : '';
+    if (!jobId && saved) jobId = saved.id;
+    if (!jobId && health.queue && health.queue.current_job) jobId = health.queue.current_job;
+    if (!jobId) {
+      // nothing of ours is running, but the node may be busy for another window
+      if ((gen.queue.running || gen.queue.queued) && opts.adopt !== false) {
+        try {
+          const r = await genFetch('/jobs?limit=8');
+          const list = r.ok ? ((await r.json()).jobs || []) : [];
+          const live = list.filter(x => x.state === 'queued' || x.state === 'running')
+            .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))[0];
+          if (live) jobId = live.id;
+        } catch (e) { }
+      }
+      if (!jobId) { paintGenQueue(); return; }
+    }
+    const res = await genFetch('/jobs/' + encodeURIComponent(jobId));
+    if (!res.ok) {
+      if (res.status === 404) clearGenJob();
+      paintGenQueue();
+      return;
+    }
+    const job = (await res.json()).job || {};
+    const st = String(job.state || job.status || '');
+    const created = Number(job.created_at || 0) * 1000;
+    if (st === 'queued' || st === 'running') {
+      if (created && Date.now() - created > GEN_STALE_MS) {
+        // the node was restarted under it: do not keep a dead job on screen forever
+        clearGenJob();
+        gen.jobId = null; gen.phase = 'idle';
+        if (state.tab === 'generate') renderGenerate();
+        return;
+      }
+      const wasRunning = gen.phase === 'running' && gen.jobId === jobId;
+      gen.jobId = job.id || jobId;
+      gen.phase = 'running';
+      gen.pollFails = 0;
+      gen.pollCount = wasRunning ? (gen.pollCount || 0) : 0;
+      gen.startedAt = created || Number(job.started_at || 0) * 1000 || Date.now();
+      if (!wasRunning) { gen.resultUrl = null; gen.uploaded = false; gen.error = ''; }
+      if (job.model && !wasRunning) gen.model = job.model;
+      saveGenJob({ id: gen.jobId, state: st, model: job.model || gen.model, startedAt: gen.startedAt });
+      if (state.tab === 'generate') { renderGenerate(); genPoll(); }
+      return;
+    }
+    if (st === 'done') {
+      const name = job.file || job.output || String(job.url || '').split('/').pop();
+      if (name && gen.resultName !== name) {
+        const url = await outputUrlFor(name);
+        if (url) {
+          gen.resultUrl = url;
+          gen.resultName = name;
+          gen.elapsedSec = Math.round(Number(job.duration_s) || 0);
+          gen.uploaded = !!(saved && saved.uploaded) || !!gen.upload;
+          gen.phase = 'done';
+          gen.jobId = job.id || jobId;
+          saveGenJob({ id: gen.jobId, state: 'done', output: name, uploaded: !!gen.uploaded, elapsedSec: gen.elapsedSec });
+          if (state.tab === 'generate') renderGenerate();
+          if (gen.upload) refreshManifestQuiet();
+        }
+      }
+      return;
+    }
+    // error / canceled / unknown
+    clearGenJob();
+    if (gen.phase === 'running') { gen.jobId = null; genFail(new Error(job.error || st)); }
+    else paintGenQueue();
+  } catch (err) {
+    console.warn('gen sync failed', err);
+  } finally {
+    genSyncBusy = false;
+  }
+}
+
+/* coming back to the tab, or a fresh page, is the moment the node is asked what is
+   actually running — cheap (two small GETs) and throttled */
+function resumeGenStatus() {
+  if (!state.pass || !state.mkRaw) return;
+  if (genSyncBusy) return;
+  if (Date.now() - genSyncAt < 2500) return;
+  syncGenStatus({ force: true }).then(() => { if (state.tab === 'generate') paintGenResult(); });
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) resumeGenStatus(); });
+  window.addEventListener('pageshow', () => resumeGenStatus());
+  window.addEventListener('focus', () => resumeGenStatus());
 }
 
 async function refreshManifestQuiet() {
