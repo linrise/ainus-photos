@@ -2,8 +2,8 @@
   "v": 1,
   "kdf": "PBKDF2-HMAC-SHA256",
   "iterations": 600000,
-  "salt": "QyAaK4yyE9fzOPnrk/okgg==",
-  "check": "cd6888267982379873a356f42117ce73af2bceb4f6ee7f0472c412877e2da4e0",
+  "salt": "KEB/H/b3HaTn5+Az68C42g==",
+  "check": "68034fc2298d7dd0f3e4836060995607f53ab9f2ca71b5ebc4a120f8cb17e9be",
   "cipher": "AES-256-GCM",
   "keyFile": "key.enc",
   "note": "Public on purpose: the salt and a key check are safe to publish. The passcode is not in this repository."
