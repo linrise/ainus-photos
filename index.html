@@ -710,11 +710,19 @@ function renderShell() {
   $('#verNote').textContent = 'AINUS Photos · AES-256-GCM · PhotoSwipe 5';
 }
 
+function applyI18nDom() {
+  $$('[data-i18n]').forEach(n => { if (n.dataset.i18n) n.textContent = t(n.dataset.i18n); });
+  $$('[data-i18n-attr]').forEach(n => {
+    const [attr, key] = n.dataset.i18nAttr.split(':');
+    n.setAttribute(attr, t(key));
+  });
+}
+
 function setLang(code) {
   lang = I18N[code] ? code : 'ko';
   localStorage.setItem(LANG_KEY, lang);
   document.documentElement.lang = lang;
-  $$('[data-i18n]').forEach(n => { if (n.dataset.i18n) n.textContent = t(n.dataset.i18n); });
+  applyI18nDom();
   renderShell(); render(); relabelStatic();
   toast(t('langChanged'));
 }
@@ -1238,6 +1246,7 @@ window.addEventListener('scroll', () => {
   applyTheme(localStorage.getItem(THEME_KEY) || 'auto');
   document.documentElement.lang = lang;
   buildKeypad(); paintDots(); relabelStatic();
+  applyI18nDom();
   renderShell();
   const saved = sessionStorage.getItem(SESSION_KEY);
   if (saved) {
