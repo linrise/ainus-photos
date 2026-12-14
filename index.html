@@ -937,13 +937,10 @@ function onSlideChange(pswp) {
         const slide = holder && holder.slide;
         if (slide && 'width' in slide) { slide.width = size.w; slide.height = size.h; }
       }
-      if (typeof pswp.refreshSlideContent === 'function' && j !== idx && !state.refreshingSlide) {
-        // PhotoSwipe can fire 'change' again from inside a refresh; the guard stops that from
-        // re-entering this handler and looping forever (which froze the viewer).
-        state.refreshingSlide = true;
-        try { pswp.refreshSlideContent(j); } catch (e) { console.warn('refreshSlideContent failed', j, e); }
-        finally { state.refreshingSlide = false; }
-      }
+      // NOTE: do not call pswp.refreshSlideContent() here. PhotoSwipe re-runs 'change' from
+      // inside it, which re-entered this handler and locked the viewer up (tested live 2026-12-14).
+      // Swapping the src + fixing the recorded width/height is enough: the next 'change'
+      // rebuilds the slide from dataSource with the real size.
     }).catch(err => console.warn('full decrypt failed', item.id, err));
   }
 }
