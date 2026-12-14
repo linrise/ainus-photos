@@ -70,7 +70,7 @@ curl -X POST https://gallery.ainus.dev/api/delete -H "X-Gallery-Passcode: ******
 - 서버가 **썸네일 생성 + AES-256-GCM 암호화 + 저장소 커밋 + manifest 갱신**을 한 번에 합니다.
 - 아이폰 **HEIC/HEIF**도 서버가 읽어서 JPEG로 바꿔 넣습니다 (`pillow-heif`).
 - 같은 사진(SHA-256 동일)은 두 번 올라가지 않습니다 (`"dup": true`).
-- 한 장 **6MB**까지. Vercel 요청 본문 한도(≈4.5MB) 때문에 웹 앱은 큰 사진을 브라우저에서 한 번 줄여서 올립니다.
+- 한 요청의 본문 한도는 Vercel 기준 **≈4.5MB**입니다. 웹 앱은 3.2MB가 넘는 사진을 브라우저에서 한 번 줄여서 올리고, 서버도 6MB가 넘으면 거절합니다.
 
 ## 서버 환경변수 (Vercel)
 
