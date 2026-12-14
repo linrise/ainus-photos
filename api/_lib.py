@@ -402,12 +402,23 @@ def send_bytes(handler, code: int, data: bytes, content_type="application/octet-
 
 
 def fail(handler, exc: Exception) -> None:
+    name = type(exc).__name__
+    text = str(exc)[:280]
+    if not text:
+        text = name
+    elif name not in text:
+        text = "%s: %s" % (name, text)
     if isinstance(exc, NotAuthorized):
-        send_json(handler, 401, {"ok": False, "error": "unauthorized", "message": str(exc)})
+        send_json(handler, 401, {"ok": False, "error": "unauthorized", "message": text})
     elif isinstance(exc, ValueError):
-        send_json(handler, 400, {"ok": False, "error": "bad-request", "message": str(exc)})
+        send_json(handler, 400, {"ok": False, "error": "bad-request", "message": text})
     else:
-        send_json(handler, 500, {"ok": False, "error": "server", "message": str(exc)[:300]})
+        send_json(handler, 500, {"ok": False, "error": "server", "message": text})
+    try:
+        import traceback
+        traceback.print_exc()             # shows up in the Vercel function log
+    except Exception:
+        pass
 
 
 def parse_json(raw: bytes) -> dict:
