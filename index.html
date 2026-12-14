@@ -393,7 +393,7 @@ const I18N = {
     appTitle: '사진', library: '보관함', favorites: '즐겨찾기', yearsMonths: '연/월',
     lockSub: '패스코드를 입력하세요', lockError: '패스코드가 올바르지 않습니다',
     lockUnlocking: '잠금을 해제하는 중…', lockFoot: '보관함은 암호화되어 있습니다',
-    searchPlaceholder: '프롬프트 · 파일명 · 날짜 검색', cancel: '취소', done: '완료',
+    searchPlaceholder: '프롬프트 · 파일명 · 날짜 검색', cancel: '취소', done: '완료', search: '검색',
     photoCount: n => `사진 ${n}장`, upload: '업로드', uploading: '업로드 중… {i}/{n}',
     uploadDone: n => `${n}장을 올렸습니다`, uploadFail: '업로드에 실패했습니다',
     settings: '설정', language: '언어', theme: '테마', themeAuto: '자동', themeLight: '라이트', themeDark: '다크',
@@ -418,7 +418,7 @@ const I18N = {
     appTitle: 'Медиатека', library: 'Медиатека', favorites: 'Избранное', yearsMonths: 'Год/Месяц',
     lockSub: 'Введите код-пароль', lockError: 'Неверный код-пароль',
     lockUnlocking: 'Разблокировка…', lockFoot: 'Медиатека зашифрована',
-    searchPlaceholder: 'Поиск: промпт, имя файла, дата', cancel: 'Отмена', done: 'Готово',
+    searchPlaceholder: 'Поиск: промпт, имя файла, дата', cancel: 'Отмена', done: 'Готово', search: 'Поиск',
     photoCount: n => `${n} фото`, upload: 'Загрузить', uploading: 'Загрузка… {i}/{n}',
     uploadDone: n => `Загружено фото: ${n}`, uploadFail: 'Не удалось загрузить',
     settings: 'Настройки', language: 'Язык', theme: 'Тема', themeAuto: 'Авто', themeLight: 'Светлая', themeDark: 'Тёмная',
@@ -443,7 +443,7 @@ const I18N = {
     appTitle: 'Photos', library: 'Library', favorites: 'Favorites', yearsMonths: 'Years/Months',
     lockSub: 'Enter passcode', lockError: 'Incorrect passcode',
     lockUnlocking: 'Unlocking…', lockFoot: 'This library is encrypted',
-    searchPlaceholder: 'Search prompt, file name, date', cancel: 'Cancel', done: 'Done',
+    searchPlaceholder: 'Search prompt, file name, date', cancel: 'Cancel', done: 'Done', search: 'Search',
     photoCount: n => `${n} photo${n === 1 ? '' : 's'}`, upload: 'Upload', uploading: 'Uploading… {i}/{n}',
     uploadDone: n => `Uploaded ${n} photo${n === 1 ? '' : 's'}`, uploadFail: 'Upload failed',
     settings: 'Settings', language: 'Language', theme: 'Theme', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
@@ -679,6 +679,11 @@ function renderShell() {
     seg.appendChild(b);
   });
   $('#count').textContent = state.items.length ? t('photoCount', state.items.length) : '';
+  $('#searchBtn').setAttribute('aria-label', t('search'));
+  $('#menuBtn').setAttribute('aria-label', t('settings'));
+  $('#langBtn').setAttribute('aria-label', t('language'));
+  $('#searchCancel').textContent = t('cancel');
+  $('#infoDelete').textContent = (infoItem && confirming) ? t('delete') : t('delete');
   $('#fileInput').setAttribute('aria-label', t('upload'));
   $('#uploadBtn').setAttribute('aria-label', t('upload'));
   $('#searchInput').placeholder = t('searchPlaceholder');
