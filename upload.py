@@ -448,6 +448,17 @@ def cmd_init(args, gh: GitHub) -> None:
     meta_raw, _ = gh.get("crypto.json")
     if meta_raw and not args.force:
         raise SystemExit("crypto.json already exists (use --force to reset, which rewrites the master key).")
+    if meta_raw and args.force:
+        try:
+            old_items = len(read_manifest(gh, unlock(gh, pw)[0])["items"])
+        except SystemExit:
+            old_items = 0
+        if old_items:
+            print(
+                "!! --force issues a NEW master key: the %d photo(s) already in the repository\n"
+                "   become permanently unreadable. Copy them out first if you need them." % old_items,
+                file=sys.stderr,
+            )
     salt = secrets.token_bytes(16)
     kek = derive_kek(pw, salt, ITERATIONS)
     mk = secrets.token_bytes(32)
