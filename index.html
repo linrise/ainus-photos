@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
+<title>사진</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111'/%3E%3Ccircle cx='50' cy='44' r='17' fill='%23fff'/%3E%3Crect x='30' y='66' width='40' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
+<style>
+/* ------------------------------------------------------------------ tokens */
+:root{
+  --bg:#ffffff; --bg2:#f2f2f7; --bg3:#e9e9ee; --card:#ffffff;
+  --text:#000000; --text2:#5f5f66; --text3:#8e8e93; --text4:#aeaeb2;
+  --line:rgba(60,60,67,.14); --line2:rgba(60,60,67,.08);
+  --chip:rgba(118,118,128,.12); --chip2:rgba(118,118,128,.18);
+  --accent:#0a84ff; --heart:#ff375f; --danger:#ff3b30;
+  --glass:rgba(255,255,255,.74); --glass2:rgba(250,250,252,.9);
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 10px 30px rgba(0,0,0,.06);
+  --header-h:0px;
+}
+html[data-theme="dark"]{
+  --bg:#000000; --bg2:#1c1c1e; --bg3:#2c2c2e; --card:#1c1c1e;
+  --text:#ffffff; --text2:#c7c7cc; --text3:#8e8e93; --text4:#6e6e73;
+  --line:rgba(84,84,88,.5); --line2:rgba(84,84,88,.3);
+  --chip:rgba(118,118,128,.24); --chip2:rgba(118,118,128,.36);
+  --glass:rgba(0,0,0,.72); --glass2:rgba(22,22,24,.92);
+  --shadow:0 1px 3px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: dark){
+  html[data-theme="auto"]{
+    --bg:#000000; --bg2:#1c1c1e; --bg3:#2c2c2e; --card:#1c1c1e;
+    --text:#ffffff; --text2:#c7c7cc; --text3:#8e8e93; --text4:#6e6e73;
+    --line:rgba(84,84,88,.5); --line2:rgba(84,84,88,.3);
+    --chip:rgba(118,118,128,.24); --chip2:rgba(118,118,128,.36);
+    --glass:rgba(0,0,0,.72); --glass2:rgba(22,22,24,.92);
+    --shadow:0 1px 3px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Noto Sans KR","Segoe UI",system-ui,sans-serif;
+  font-size:15px; line-height:1.4; overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+img{display:block}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* --------------------------------------------------------------- lock screen */
+#lock{
+  position:fixed; inset:0; z-index:100; display:flex; flex-direction:column;
+  align-items:center; justify-content:space-between;
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
+    var(--bg);
+  padding:calc(env(safe-area-inset-top) + 8vh) 24px calc(env(safe-area-inset-bottom) + 20px);
+  transition:opacity .35s ease, transform .35s ease;
+}
+#lock.gone{opacity:0; transform:scale(1.02); pointer-events:none}
+.lock-top{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.lock-glyph{width:44px;height:44px;color:var(--text);opacity:.9}
+.lock-glyph svg{width:100%;height:100%;display:block}
+.lock-title{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}
+.lock-sub{color:var(--text3);font-size:14px;margin:0;min-height:20px}
+.dots{display:flex;gap:18px;margin-top:6px}
+.dot{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--text4);transition:background .16s, border-color .16s, transform .16s}
+.dot.on{background:var(--text);border-color:var(--text);transform:scale(1.06)}
+.dots.err .dot{background:var(--danger);border-color:var(--danger)}
+.lock-body{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:26px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 22px;width:100%}
+.key{
+  justify-self:center; width:74px;height:74px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:400; letter-spacing:.02em;
+  background:var(--chip); color:var(--text);
+  transition:background .12s ease, transform .06s ease;
+}
+.key:active{background:var(--chip2);transform:scale(.96)}
+.key.blank{background:transparent;pointer-events:none}
+.key.del{background:transparent;font-size:20px;color:var(--text2)}
+.lock-foot{font-size:12px;color:var(--text4);text-align:center;line-height:1.6}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+
+/* -------------------------------------------------------------------- header */
+#app{min-height:100%}
+.hdr{
+  position:sticky;top:0;z-index:40;background:var(--glass);
+  -webkit-backdrop-filter:saturate(180%) blur(22px); backdrop-filter:saturate(180%) blur(22px);
+  border-bottom:.5px solid transparent; transition:border-color .2s ease, background .2s ease;
+  padding-top:env(safe-area-inset-top);
+}
+.hdr.scrolled{border-bottom-color:var(--line)}
+.hdr-in{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 16px 6px}
+.hdr-title{display:flex;flex-direction:column;min-width:0}
+.hdr-title h1{margin:0;font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.025em;transition:font-size .18s ease}
+.hdr.scrolled .hdr-title h1{font-size:21px}
+.hdr-count{font-size:12.5px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto;padding-bottom:4px}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--accent);transition:background .15s ease;
+}
+.icon-btn:hover{background:var(--chip)}
+.icon-btn:active{background:var(--chip2)}
+.icon-btn svg{width:22px;height:22px}
+.lang-btn{
+  height:32px;padding:0 11px;border-radius:16px;background:var(--chip);
+  font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:5px;
+}
+.lang-btn svg{width:15px;height:15px;opacity:.8}
+.lang-btn:active{background:var(--chip2)}
+
+/* segmented control */
+.seg-wrap{display:flex;justify-content:center;padding:2px 16px 10px}
+.seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--chip);max-width:420px;width:100%}
+.seg button{
+  flex:1;height:30px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text2);
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seg button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html[data-theme="dark"] .seg button[aria-selected="true"],html[data-theme="auto"] .seg button[aria-selected="true"]{box-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* search field */
+.searchbar{
+  display:flex;gap:10px;align-items:center;padding:0 16px;overflow:hidden;
+  max-height:0;opacity:0;transition:max-height .22s ease,opacity .18s ease,padding .22s ease;
+}
+.searchbar.open{max-height:56px;opacity:1;padding-bottom:10px}
+.searchbox{
+  flex:1;display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;
+  border-radius:10px;background:var(--chip);color:var(--text3);
+}
+.searchbox svg{width:16px;height:16px;flex:0 0 auto}
+.searchbox input{flex:1;border:0;background:transparent;color:var(--text);font-size:15px;outline:none;min-width:0}
+.searchbar .cancel{color:var(--accent);font-size:15px;white-space:nowrap}
+
+/* ---------------------------------------------------------------------- grid */
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.day{margin-bottom:14px}
+.day-h{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:16px 16px 8px;font-size:15px;font-weight:600;letter-spacing:-.01em;
+}
+.day-h .meta{font-size:12px;font-weight:400;color:var(--text3)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:1100px){.tiles{grid-template-columns:repeat(6,1fr);gap:3px}}
+.tile{
+  position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--bg2);
+  border-radius:2px;display:block;width:100%;
+}
+.tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease, transform .3s ease}
+.tile img.ready{opacity:1}
+.tile:active img{transform:scale(1.02)}
+.tile .heart{
+  position:absolute;left:5px;bottom:4px;width:14px;height:14px;color:#fff;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));pointer-events:none;
+}
+.tile .skel{position:absolute;inset:0;background:linear-gradient(100deg,var(--bg2) 30%,var(--bg3) 50%,var(--bg2) 70%);background-size:220% 100%;animation:sh 1.5s linear infinite}
+@keyframes sh{from{background-position:140% 0}to{background-position:-40% 0}}
+.tile .badge{position:absolute;right:4px;top:4px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 5px;backdrop-filter:blur(4px)}
+
+/* empty / status */
+.status{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16vh 32px;text-align:center;color:var(--text3)}
+.status svg{width:46px;height:46px;opacity:.35}
+.status p{margin:0;font-size:15px}
+.status .retry{margin-top:4px;color:var(--accent);font-size:15px;font-weight:600}
+.spinner{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--chip2);border-top-color:var(--text3);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ------------------------------------------------------------------ sheets */
+.scrim{
+  position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
+  transition:opacity .25s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--glass2);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);
+  transform:translateY(102%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 10px);max-height:82vh;overflow:auto;
+}
+.sheet.on{transform:translateY(0)}
+@media (min-width:700px){.sheet{left:50%;right:auto;bottom:24px;width:440px;margin-left:-220px;border-radius:16px}}
+.grabber{width:36px;height:5px;border-radius:3px;background:var(--text4);opacity:.4;margin:8px auto 4px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 18px 12px}
+.sheet-h h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.sheet-h .done{color:var(--accent);font-weight:600;font-size:15px}
+.rows{padding:0 18px 6px}
+.row{display:flex;gap:14px;padding:11px 0;border-top:.5px solid var(--line2);align-items:flex-start}
+.row:first-child{border-top:0}
+.row .k{flex:0 0 92px;color:var(--text3);font-size:13.5px;padding-top:1px}
+.row .v{flex:1;font-size:14.5px;word-break:break-word;white-space:pre-wrap}
+.row .v.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--text2)}
+.danger-btn{
+  display:block;width:calc(100% - 36px);margin:6px 18px 6px;height:46px;border-radius:12px;
+  background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);
+  font-weight:600;font-size:15.5px;
+}
+.danger-btn:active{background:color-mix(in srgb,var(--danger) 20%,transparent)}
+.plain-btn{display:block;width:calc(100% - 36px);margin:6px 18px;height:46px;border-radius:12px;background:var(--chip);font-weight:600;font-size:15.5px}
+.plain-btn:active{background:var(--chip2)}
+.sheet .note{color:var(--text3);font-size:12.5px;margin:2px 18px 12px;line-height:1.5}
+.field{margin:6px 18px 12px}
+.field label{display:block;font-size:12.5px;color:var(--text3);margin-bottom:5px}
+.field input{
+  width:100%;height:42px;border-radius:10px;border:.5px solid var(--line);background:var(--bg);
+  padding:0 12px;font-size:15px;color:var(--text);outline:none;
+}
+.field input:focus{border-color:var(--accent)}
+.opt-list{padding:0 12px 8px}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 8px;border-radius:10px;font-size:15.5px;text-align:left}
+.opt:active{background:var(--chip)}
+.opt .tick{color:var(--accent);opacity:0}
+.opt[aria-checked="true"] .tick{opacity:1}
+.opt small{display:block;color:var(--text3);font-size:12px;font-weight:400;margin-top:2px}
+.group-label{padding:10px 20px 4px;font-size:12.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translate(-50%,16px);
+  z-index:200;background:rgba(28,28,30,.94);color:#fff;padding:10px 18px;border-radius:22px;
+  font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;
+  transition:opacity .22s ease, transform .22s ease;max-width:88vw;text-align:center;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------------------------------------------------------------- lightbox bar */
+.pswp__ainus-bar{
+  position:absolute;left:0;right:0;bottom:0;z-index:200;
+  padding:8px 0 calc(env(safe-area-inset-bottom) + 6px);
+  background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.45) 55%,transparent);
+  transition:opacity .2s ease;
+}
+.ab-strip{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ab-strip::-webkit-scrollbar{display:none}
+.ab-thumb{
+  flex:0 0 auto;width:46px;height:46px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);
+  opacity:.55;transition:opacity .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.ab-thumb img{width:100%;height:100%;object-fit:cover}
+.ab-thumb[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px #fff;transform:translateY(-1px)}
+.ab-actions{display:flex;align-items:center;justify-content:space-around;gap:2px;padding:2px 10px 0}
+.ab-actions button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:10px;
+  min-width:58px;padding:4px 2px;opacity:.92;border-radius:10px;
+}
+.ab-actions button:active{background:rgba(255,255,255,.14)}
+.ab-actions svg{width:22px;height:22px;display:block}
+.ab-actions button.on svg{color:#ff375f}
+.ab-actions button.del:active{color:#ff8a80}
+.pswp__ainus-bar.hidden-bar{opacity:0;pointer-events:none}
+.pswp__counter{font-variant-numeric:tabular-nums}
+
+/* fallback viewer */
+#fallback{position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column}
+#fallback .fb-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#fallback img{max-width:100%;max-height:100%;object-fit:contain}
+#fallback .fb-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;color:#fff;background:linear-gradient(to bottom,rgba(0,0,0,.6),transparent)}
+#fallback .fb-close{color:#fff;font-size:24px}
+#fallback .fb-nav{display:flex;justify-content:space-between;padding:10px 18px calc(env(safe-area-inset-bottom) + 14px);color:#fff}
+#fallback .fb-nav button{color:#fff;font-size:26px;padding:6px 16px}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ lock screen -->
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-top">
+    <div class="lock-glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.5" y="10.5" width="15" height="10.5" rx="3"/><path d="M7.8 10.5V7.6a4.2 4.2 0 0 1 8.4 0v2.9"/>
+      </svg>
+    </div>
+    <h1 class="lock-title" id="lockTitle" data-i18n="appTitle">사진</h1>
+    <p class="lock-sub" id="lockSub" data-i18n="lockSub">패스코드를 입력하세요</p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+  <div class="lock-body">
+    <div class="keypad" id="keypad"></div>
+  </div>
+  <div class="lock-foot" id="lockFoot"></div>
+</div>
+
+<!-- =================================================================== app -->
+<div id="app" hidden>
+  <header class="hdr" id="hdr">
+    <div class="hdr-in">
+      <div class="hdr-title">
+        <h1 data-i18n="appTitle">사진</h1>
+        <div class="hdr-count" id="count"></div>
+      </div>
+      <div class="hdr-actions">
+        <button class="lang-btn" id="langBtn" aria-label="Language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
+          <span id="langLabel">한국어</span>
+        </button>
+        <button class="icon-btn" id="searchBtn" aria-label="검색">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        </button>
+        <button class="icon-btn" id="uploadBtn" aria-label="업로드">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="m6 12 6-6 6 6"/><path d="M5 21h14"/></svg>
+        </button>
+        <button class="icon-btn" id="menuBtn" aria-label="설정">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="seg-wrap">
+      <div class="seg" role="tablist" id="seg"></div>
+    </div>
+    <div class="searchbar" id="searchbar">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-i18n-attr="placeholder:searchPlaceholder">
+      </div>
+      <button class="cancel" id="searchCancel" data-i18n="cancel">취소</button>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<div class="scrim" id="scrim"></div>
+
+<!-- info sheet -->
+<div class="sheet" id="infoSheet" role="dialog" aria-modal="true">
+  <div class="grabber"></div>
+  <div class="sheet-h">
+    <h2 data-i18n="info">정보</h2>
+    <button class="done" id="infoDone" data-i18n="done">완료</button>
+  </div>
+  <div class="rows" id="infoRows"></div>
+  <button class="danger-btn" id="infoDelete" data-i18n="delete">삭제</button>
+</div>
+
+<!-- settings sheet -->
+<div class="sheet" id="menuSheet" role="dialog" aria-modal="true">
+  <div class="grabber"></div>
+  <div class="sheet-h"><h2 data-i18n="settings">설정</h2><button class="done" data-close data-i18n="done">완료</button></div>
+
+  <div class="group-label" data-i18n="language">언어</div>
+  <div class="opt-list" id="langList"></div>
+
+  <div class="group-label" data-i18n="theme">테마</div>
+  <div class="opt-list" id="themeList"></div>
+
+  <div class="group-label" data-i18n="token">GitHub 토큰</div>
+  <p class="note" data-i18n="tokenDesc"></p>
+  <div class="field">
+    <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:tokenPlaceholder">
+  </div>
+  <button class="plain-btn" id="tokenSave" data-i18n="tokenSave">토큰 저장</button>
+  <button class="plain-btn" id="lockNow" data-i18n="lockNow">지금 잠그기</button>
+  <p class="note" id="verNote"></p>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* ==========================================================================
+   AINUS Photos — Apple Photos style gallery over an encrypted GitHub Pages repo
+   ========================================================================== */
+
+const PHOTOSWIPE_CDN = 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/';
+const MAGIC = new TextEncoder().encode('AINUSENC1');
+const SESSION_KEY = 'ainus.mk';
+const FAV_KEY = 'ainus.fav';
+const LANG_KEY = 'ainus.lang';
+const THEME_KEY = 'ainus.theme';
+const TOKEN_KEY = 'ainus.gh.pat';
+const REPO_KEY = 'ainus.repo';
+const DEFAULT_REPO = 'linrise/ainus-photos';
+const LANGS = ['ko', 'ru', 'en'];
+const LANG_NAME = { ko: '한국어', ru: 'Русский', en: 'English' };
+
+/* ------------------------------------------------------------------- i18n */
+const I18N = {
+  ko: {
+    appTitle: '사진', library: '보관함', favorites: '즐겨찾기', yearsMonths: '연/월',
+    lockSub: '패스코드를 입력하세요', lockError: '패스코드가 올바르지 않습니다',
+    lockUnlocking: '잠금을 해제하는 중…', lockFoot: '보관함은 암호화되어 있습니다',
+    searchPlaceholder: '프롬프트 · 파일명 · 날짜 검색', cancel: '취소', done: '완료',
+    photoCount: n => `사진 ${n}장`, upload: '업로드', uploading: '업로드 중… {i}/{n}',
+    uploadDone: n => `${n}장을 올렸습니다`, uploadFail: '업로드에 실패했습니다',
+    settings: '설정', language: '언어', theme: '테마', themeAuto: '자동', themeLight: '라이트', themeDark: '다크',
+    token: 'GitHub 토큰', tokenPlaceholder: 'ghp_… 또는 github_pat_…',
+    tokenDesc: '브라우저에서 바로 사진을 올리거나 지우려면 이 저장소의 쓰기 권한이 있는 토큰이 필요합니다. 토큰은 이 브라우저에만 저장됩니다.',
+    tokenSave: '토큰 저장', tokenSaved: '토큰을 저장했습니다', tokenCleared: '토큰을 지웠습니다',
+    tokenNeeded: '먼저 설정에서 GitHub 토큰을 넣어 주세요', lockNow: '지금 잠그기',
+    info: '정보', download: '다운로드', delete: '삭제', favAdd: '즐겨찾기', favRemove: '즐겨찾기 해제',
+    zoom: '확대', close: '닫기',
+    sheetPrompt: '프롬프트', sheetModel: '모델', sheetRes: '해상도', sheetDate: '촬영 일시',
+    sheetSize: '파일 크기', sheetName: '파일 이름', sheetId: '식별자', sheetNone: '—',
+    confirmDelete: '이 사진을 삭제할까요?', confirmDeleteSub: '삭제하면 되돌릴 수 없습니다.',
+    deleteDone: '삭제했습니다', deleteFail: '삭제하지 못했습니다',
+    empty: '사진이 없습니다', emptyFav: '즐겨찾기한 사진이 없습니다', emptySearch: '검색 결과가 없습니다',
+    loading: '보관함을 불러오는 중…', errorTitle: '불러오지 못했습니다', retry: '다시 시도',
+    notReady: '보관함이 아직 준비되지 않았습니다', decryptFail: '복호화 실패',
+    netFail: '네트워크 오류가 발생했습니다', viewerHint: '두 손가락으로 확대, 좌우로 넘기기',
+    photoWord: '사진', videoWord: '동영상', langChanged: '언어를 한국어로 바꿨습니다',
+    infoPromptEmpty: '프롬프트 정보가 없습니다', copyPrompt: '프롬프트 복사', copied: '복사했습니다'
+  },
+  ru: {
+    appTitle: 'Медиатека', library: 'Медиатека', favorites: 'Избранное', yearsMonths: 'Год/Месяц',
+    lockSub: 'Введите код-пароль', lockError: 'Неверный код-пароль',
+    lockUnlocking: 'Разблокировка…', lockFoot: 'Медиатека зашифрована',
+    searchPlaceholder: 'Поиск: промпт, имя файла, дата', cancel: 'Отмена', done: 'Готово',
+    photoCount: n => `${n} фото`, upload: 'Загрузить', uploading: 'Загрузка… {i}/{n}',
+    uploadDone: n => `Загружено фото: ${n}`, uploadFail: 'Не удалось загрузить',
+    settings: 'Настройки', language: 'Язык', theme: 'Тема', themeAuto: 'Авто', themeLight: 'Светлая', themeDark: 'Тёмная',
+    token: 'Токен GitHub', tokenPlaceholder: 'ghp_… или github_pat_…',
+    tokenDesc: 'Чтобы загружать и удалять фото прямо в браузере, нужен токен с правом записи в этот репозиторий. Токен хранится только в этом браузере.',
+    tokenSave: 'Сохранить токен', tokenSaved: 'Токен сохранён', tokenCleared: 'Токен удалён',
+    tokenNeeded: 'Сначала добавьте токен GitHub в настройках', lockNow: 'Заблокировать',
+    info: 'Информация', download: 'Скачать', delete: 'Удалить', favAdd: 'В избранное', favRemove: 'Убрать из избранного',
+    zoom: 'Увеличить', close: 'Закрыть',
+    sheetPrompt: 'Промпт', sheetModel: 'Модель', sheetRes: 'Разрешение', sheetDate: 'Дата съёмки',
+    sheetSize: 'Размер файла', sheetName: 'Имя файла', sheetId: 'Идентификатор', sheetNone: '—',
+    confirmDelete: 'Удалить это фото?', confirmDeleteSub: 'Это действие нельзя отменить.',
+    deleteDone: 'Фото удалено', deleteFail: 'Не удалось удалить',
+    empty: 'Нет фотографий', emptyFav: 'Нет избранных фото', emptySearch: 'Ничего не найдено',
+    loading: 'Загрузка медиатеки…', errorTitle: 'Не удалось загрузить', retry: 'Повторить',
+    notReady: 'Медиатека ещё не настроена', decryptFail: 'Ошибка расшифровки',
+    netFail: 'Ошибка сети', viewerHint: 'Масштаб двумя пальцами, листайте в стороны',
+    photoWord: 'Фото', videoWord: 'Видео', langChanged: 'Язык переключён на русский',
+    infoPromptEmpty: 'Промпт не указан', copyPrompt: 'Скопировать промпт', copied: 'Скопировано'
+  },
+  en: {
+    appTitle: 'Photos', library: 'Library', favorites: 'Favorites', yearsMonths: 'Years/Months',
+    lockSub: 'Enter passcode', lockError: 'Incorrect passcode',
+    lockUnlocking: 'Unlocking…', lockFoot: 'This library is encrypted',
+    searchPlaceholder: 'Search prompt, file name, date', cancel: 'Cancel', done: 'Done',
+    photoCount: n => `${n} photo${n === 1 ? '' : 's'}`, upload: 'Upload', uploading: 'Uploading… {i}/{n}',
+    uploadDone: n => `Uploaded ${n} photo${n === 1 ? '' : 's'}`, uploadFail: 'Upload failed',
+    settings: 'Settings', language: 'Language', theme: 'Theme', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
+    token: 'GitHub token', tokenPlaceholder: 'ghp_… or github_pat_…',
+    tokenDesc: 'To upload or delete photos right in the browser, a token with write access to this repository is needed. The token stays in this browser only.',
+    tokenSave: 'Save token', tokenSaved: 'Token saved', tokenCleared: 'Token cleared',
+    tokenNeeded: 'Add a GitHub token in Settings first', lockNow: 'Lock now',
+    info: 'Info', download: 'Download', delete: 'Delete', favAdd: 'Favorite', favRemove: 'Unfavorite',
+    zoom: 'Zoom', close: 'Close',
+    sheetPrompt: 'Prompt', sheetModel: 'Model', sheetRes: 'Resolution', sheetDate: 'Captured',
+    sheetSize: 'File size', sheetName: 'File name', sheetId: 'ID', sheetNone: '—',
+    confirmDelete: 'Delete this photo?', confirmDeleteSub: 'This cannot be undone.',
+    deleteDone: 'Deleted', deleteFail: 'Could not delete',
+    empty: 'No photos', emptyFav: 'No favorites yet', emptySearch: 'No results',
+    loading: 'Loading library…', errorTitle: 'Could not load', retry: 'Try again',
+    notReady: 'The library is not set up yet', decryptFail: 'Decryption failed',
+    netFail: 'Network error', viewerHint: 'Pinch to zoom, swipe to browse',
+    photoWord: 'Photo', videoWord: 'Video', langChanged: 'Language: English',
+    infoPromptEmpty: 'No prompt', copyPrompt: 'Copy prompt', copied: 'Copied'
+  }
+};
+
+let lang = localStorage.getItem(LANG_KEY) || 'ko';
+if (!I18N[lang]) lang = 'ko';
+const t = (k, vars) => {
+  const dict = I18N[lang] || I18N.ko;
+  let v = dict[k] !== undefined ? dict[k] : (I18N.ko[k] !== undefined ? I18N.ko[k] : k);
+  if (typeof v === 'function') return v(vars);
+  if (vars && typeof v === 'string') for (const [key, val] of Object.entries(vars)) v = v.replace(`{${key}}`, val);
+  return v;
+};
+const fmtDay = (iso) => new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : lang === 'ru' ? 'ru-RU' : 'en-US',
+  { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(iso));
+const fmtMonth = (iso) => new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : lang === 'ru' ? 'ru-RU' : 'en-US',
+  { year: 'numeric', month: 'long' }).format(new Date(iso));
+const fmtFull = (iso) => new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : lang === 'ru' ? 'ru-RU' : 'en-US',
+  { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+const fmtSize = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+/* ----------------------------------------------------------------- helpers */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const enc = new TextEncoder();
+const b64d = (s) => { const bin = atob(s); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+const b64e = (u8) => { let s = ''; const CH = 0x8000; for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); };
+const hex = (u8) => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
+const ICON = {
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19.5 16.3 12 21 12 21z"/></svg>',
+  heartLine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.4S4.9 16 3.2 12A4.9 4.9 0 0 1 12 7.2 4.9 4.9 0 0 1 20.8 12C19.1 16 12 20.4 12 20.4z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.5 7l.8 12.1A1.6 1.6 0 0 0 8.9 20.6h6.2a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="9.6" r="1.7"/><path d="m4 17 4.8-4.6a1.6 1.6 0 0 1 2.2 0L20 19"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="m5 13 4.5 4.5L19 7"/></svg>'
+};
+function toast(msg, ms = 2200) {
+  const box = $('#toast'); box.textContent = msg; box.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => box.classList.remove('on'), ms);
+}
+
+/* ------------------------------------------------------------------ crypto */
+async function hunt(list, pred) { for (const f of list) { const r = await f(); if (pred(r)) return r; } return null; }
+
+async function deriveKEK(pass, saltB64, iterations) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64d(saltB64), iterations, hash: 'SHA-256' }, base, 256);
+  return new Uint8Array(bits);
+}
+async function sha256hex(u8) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', u8))); }
+
+async function unseal(rawKey, blob, aad) {
+  if (blob.length < 21 || hex(blob.slice(0, 8)) !== hex(MAGIC)) throw new Error('bad-magic');
+  const iv = blob.slice(8, 20), ct = blob.slice(20);
+  const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, key, ct);
+  return new Uint8Array(pt);
+}
+async function seal(mkKey, bytes, aad) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, mkKey, bytes));
+  const out = new Uint8Array(8 + 12 + ct.length);
+  out.set(MAGIC, 0); out.set(iv, 8); out.set(ct, 20);
+  return out;
+}
+
+/* ------------------------------------------------------------------- state */
+const state = {
+  mk: null,            // CryptoKey (AES-GCM)
+  mkRaw: null,         // Uint8Array
+  meta: null,          // crypto.json
+  manifest: null,      // { items: [] }
+  items: [],           // sorted desc
+  tab: 'library',
+  query: '',
+  thumbs: new Map(),   // id -> objectURL
+  fulls: new Map(),    // id -> objectURL
+  thumbsPending: new Map(),
+  fullsPending: new Map(),
+  favs: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')),
+  repo: localStorage.getItem(REPO_KEY) || DEFAULT_REPO,
+  lightbox: null,
+};
+
+/* --------------------------------------------------------- encrypted fetch */
+async function fetchSealed(path, aad, bust) {
+  const url = path + (bust ? (path.includes('?') ? '&' : '?') + 'v=' + bust : '');
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('http-' + res.status);
+  const blob = new Uint8Array(await res.arrayBuffer());
+  return unseal(state.mkRaw, blob, aad);
+}
+
+async function objectUrlFor(item, kind) {
+  const map = kind === 'full' ? state.fulls : state.thumbs;
+  const pend = kind === 'full' ? state.fullsPending : state.thumbsPending;
+  if (map.has(item.id)) return map.get(item.id);
+  if (pend.has(item.id)) return pend.get(item.id);
+  const aad = (kind === 'full' ? 'photo:' : 'thumb:') + item.id;
+  const path = kind === 'full' ? item.src : item.thumb;
+  const p = (async () => {
+    const bytes = await fetchSealed(path, aad, item.hash || item.id);
+    const mime = kind === 'full' ? (item.mime || 'image/jpeg') : 'image/jpeg';
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    map.set(item.id, url);
+    return url;
+  })();
+  pend.set(item.id, p);
+  try { return await p; } finally { pend.delete(item.id); }
+}
+
+/* -------------------------------------------------------------- lock screen */
+const PIN_LEN = 6;
+let pin = '', busy = false;
+
+function buildKeypad() {
+  const pad = $('#keypad');
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
+  pad.innerHTML = '';
+  keys.forEach(k => {
+    const b = el('button', 'key' + (k === '' ? ' blank' : k === 'del' ? ' del' : ''));
+    if (k === 'del') b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M9 5h9.5A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19H9L3.6 12.6a.9.9 0 0 1 0-1.2z"/><path d="m12 9.5 5 5m0-5-5 5"/></svg>';
+    else b.textContent = k;
+    if (k !== '') b.addEventListener('click', () => pressKey(k));
+    pad.appendChild(b);
+  });
+  const dots = $('#dots'); dots.innerHTML = '';
+  for (let i = 0; i < PIN_LEN; i++) dots.appendChild(el('div', 'dot'));
+}
+function paintDots() { $$('#dots .dot').forEach((d, i) => d.classList.toggle('on', i < pin.length)); }
+
+function pressKey(k) {
+  if (busy) return;
+  $('#dots').classList.remove('err');
+  if (k === 'del') { pin = pin.slice(0, -1); paintDots(); return; }
+  if (!/^\d$/.test(k)) return;
+  if (pin.length >= PIN_LEN) return;
+  pin += k; paintDots();
+  if (pin.length === PIN_LEN) submitPin();
+}
+document.addEventListener('keydown', (e) => {
+  if ($('#app').hidden) {
+    if (/^\d$/.test(e.key)) pressKey(e.key);
+    else if (e.key === 'Backspace') pressKey('del');
+  }
+});
+
+async function submitPin() {
+  busy = true;
+  $('#lockSub').textContent = t('lockUnlocking');
+  const entered = pin;
+  try {
+    const metaRes = await fetch('crypto.json?t=' + Date.now(), { cache: 'no-store' });
+    if (metaRes.status === 404) { throw new Error('not-ready'); }
+    const meta = await metaRes.json();
+    state.meta = meta;
+    const kek = await deriveKEK(entered, meta.salt, Number(meta.iterations));
+    if (await sha256hex(kek) !== meta.check) throw new Error('bad-pass');
+    const keyBlob = new Uint8Array(await (await fetch('key.enc?v=' + Date.now(), { cache: 'no-store' })).arrayBuffer());
+    state.mkRaw = await unseal(kek, keyBlob, 'mk');
+    state.mk = await crypto.subtle.importKey('raw', state.mkRaw, 'AES-GCM', false, ['decrypt', 'encrypt']);
+    sessionStorage.setItem(SESSION_KEY, b64e(state.mkRaw));
+    await openGallery();
+  } catch (err) {
+    console.warn(err);
+    pin = ''; paintDots(); busy = false;
+    $('#lockSub').textContent = (err.message === 'bad-pass') ? t('lockError')
+      : (err.message === 'not-ready') ? t('notReady') : t('netFail');
+    $('#dots').classList.add('err');
+    $('#lock').classList.remove('shake'); void $('#lock').offsetWidth; $('#lock').classList.add('shake');
+    setTimeout(() => { $('#dots').classList.remove('err'); }, 900);
+    return;
+  }
+}
+
+/* ------------------------------------------------------------- gallery load */
+async function openGallery() {
+  const lock = $('#lock');
+  lock.classList.add('gone');
+  $('#app').hidden = false;
+  renderShell();
+  await loadManifest();
+  setTimeout(() => { lock.hidden = true; }, 400);
+}
+
+async function loadManifest(retry = false) {
+  const main = $('#main');
+  if (!retry) main.innerHTML = `<div class="status"><div class="spinner"></div><p>${t('loading')}</p></div>`;
+  try {
+    const bytes = await fetchSealed('manifest.enc', 'manifest', state.manifest ? state.manifest.updated : Date.now());
+    state.manifest = JSON.parse(new TextDecoder().decode(bytes));
+    state.items = (state.manifest.items || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    render();
+  } catch (err) {
+    console.warn(err);
+    const msg = err.message === 'http-404' ? t('notReady') : t('errorTitle');
+    main.innerHTML = `<div class="status">${ICON.photo}<p>${msg}</p><button class="retry">${t('retry')}</button></div>`;
+    $('.retry', main).addEventListener('click', () => loadManifest(true));
+  }
+}
+
+/* -------------------------------------------------------------- header shell */
+function renderShell() {
+  $('#langLabel').textContent = LANG_NAME[lang];
+  const seg = $('#seg');
+  seg.innerHTML = '';
+  [['library', 'library'], ['favorites', 'favorites'], ['yearsMonths', 'months']].forEach(([key, val]) => {
+    const b = el('button', null, t(key));
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(state.tab === val));
+    b.addEventListener('click', () => { state.tab = val; renderShell(); render(); });
+    seg.appendChild(b);
+  });
+  $('#count').textContent = state.items.length ? t('photoCount', state.items.length) : '';
+  $('#fileInput').setAttribute('aria-label', t('upload'));
+  $('#uploadBtn').setAttribute('aria-label', t('upload'));
+  $('#searchInput').placeholder = t('searchPlaceholder');
+  $('#tokenInput').placeholder = t('tokenPlaceholder');
+  $('#langList').innerHTML = '';
+  LANGS.forEach(code => {
+    const b = el('button', 'opt');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(code === lang));
+    b.innerHTML = `<span>${LANG_NAME[code]}<small>${code.toUpperCase()}</small></span><span class="tick">${ICON.check}</span>`;
+    b.addEventListener('click', () => setLang(code));
+    $('#langList').appendChild(b);
+  });
+  const theme = localStorage.getItem(THEME_KEY) || 'auto';
+  $('#themeList').innerHTML = '';
+  ['auto', 'light', 'dark'].forEach(v => {
+    const b = el('button', 'opt');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(v === theme));
+    b.innerHTML = `<span>${t('theme' + v[0].toUpperCase() + v.slice(1))}</span><span class="tick">${ICON.check}</span>`;
+    b.addEventListener('click', () => { applyTheme(v); renderShell(); });
+    $('#themeList').appendChild(b);
+  });
+  $('#verNote').textContent = 'AINUS Photos · AES-256-GCM · PhotoSwipe 5';
+}
+
+function setLang(code) {
+  lang = I18N[code] ? code : 'ko';
+  localStorage.setItem(LANG_KEY, lang);
+  document.documentElement.lang = lang;
+  $$('[data-i18n]').forEach(n => { if (n.dataset.i18n) n.textContent = t(n.dataset.i18n); });
+  renderShell(); render(); relabelStatic();
+  toast(t('langChanged'));
+}
+function relabelStatic() {
+  document.title = t('appTitle');
+  $('#lockSub').textContent = t('lockSub');
+  $('#lockFoot').textContent = t('lockFoot');
+  $('#searchCancel').textContent = t('cancel');
+}
+
+/* --------------------------------------------------------------------- grid */
+function visibleItems() {
+  const q = state.query.trim().toLowerCase();
+  let list = state.items;
+  if (state.tab === 'favorites') list = list.filter(it => state.favs.has(it.id));
+  if (q) {
+    list = list.filter(it => {
+      const hay = [it.prompt, it.model, it.name, it.date, fmtDay(it.date), fmtMonth(it.date), it.id]
+        .filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  return list;
+}
+
+function render() {
+  const main = $('#main');
+  const list = visibleItems();
+  main.innerHTML = '';
+  if (!state.items.length) {
+    main.innerHTML = `<div class="status">${ICON.photo}<p>${t('empty')}</p></div>`;
+    return;
+  }
+  if (!list.length) {
+    const msg = state.query ? t('emptySearch') : t('emptyFav');
+    main.innerHTML = `<div class="status">${ICON.photo}<p>${msg}</p></div>`;
+    return;
+  }
+  const groups = new Map();
+  for (const it of list) {
+    const key = state.tab === 'months' ? fmtMonth(it.date) : fmtDay(it.date);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(it);
+  }
+  let index = 0;
+  const order = [];
+  for (const [label, items] of groups) {
+    const sec = el('section', 'day');
+    const head = el('div', 'day-h');
+    head.innerHTML = `<span>${label}</span><span class="meta">${items.length}</span>`;
+    sec.appendChild(head);
+    const tiles = el('div', 'tiles');
+    for (const it of items) {
+      const idx = index++;
+      order.push(it);
+      const b = el('button', 'tile');
+      b.setAttribute('aria-label', it.prompt || it.name || it.id);
+      b.dataset.id = it.id;
+      b.dataset.index = String(idx);
+      b.innerHTML = `<div class="skel"></div>`;
+      if (state.favs.has(it.id)) b.appendChild(el('div', 'heart', ICON.heart));
+      b.addEventListener('click', () => openViewer(idx, order));
+      tiles.appendChild(b);
+      hydrateTile(b, it);
+    }
+    sec.appendChild(tiles);
+    main.appendChild(sec);
+  }
+  state.order = order;
+}
+
+const io = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    io.unobserve(e.target);
+    const id = e.target.dataset.id;
+    const item = state.items.find(i => i.id === id);
+    if (item) paintTile(e.target, item);
+  }
+}, { rootMargin: '400px 0px' }) : null;
+
+function hydrateTile(node, item) {
+  if (io) io.observe(node); else paintTile(node, item);
+}
+async function paintTile(node, item) {
+  try {
+    const url = await objectUrlFor(item, 'thumb');
+    node.querySelector('.skel')?.remove();
+    const img = el('img');
+    img.alt = item.prompt || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.onload = () => img.classList.add('ready');
+    img.src = url;
+    node.prepend(img);
+  } catch (err) {
+    console.warn('thumb failed', item.id, err);
+    node.querySelector('.skel')?.remove();
+    node.style.background = 'var(--bg3)';
+  }
+}
+
+/* ------------------------------------------------------------------- viewer */
+function fullUrlList() { return state.order || state.items; }
+
+function makeItems(list) {
+  return list.map(it => ({
+    src: state.thumbs.get(it.id) || TINY,
+    msrc: state.thumbs.get(it.id) || TINY,
+    width: it.w || 1200,
+    height: it.h || 1600,
+    alt: it.prompt || it.name || '',
+    id: it.id
+  }));
+}
+const TINY = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+async function ensureLightbox() {
+  if (state.lightbox || state.pswpFailed) return state.lightbox;
+  try {
+    const mod = await import(PHOTOSWIPE_CDN + 'photoswipe-lightbox.esm.js');
+    const PhotoSwipeLightbox = mod.default;
+    const lb = new PhotoSwipeLightbox({
+      dataSource: [],
+      pswpModule: () => import(PHOTOSWIPE_CDN + 'photoswipe.esm.js').then(m => m.default),
+      bgOpacity: 1,
+      showHideAnimationType: 'fade',
+      loop: false,
+      closeTitle: t('close'),
+      zoomTitle: t('zoom'),
+      arrowPrevTitle: '‹',
+      arrowNextTitle: '›',
+      errorMsg: t('decryptFail'),
+      counter: true,
+      padding: { top: 44, bottom: 120, left: 0, right: 0 }
+    });
+    lb.on('uiRegister', () => {
+      const pswp = lb.pswp;
+      pswp.ui.registerElement({
+        name: 'ainusBar', order: 9, isButton: false, appendTo: 'wrapper',
+        className: 'pswp__ainus-bar',
+        html: `<div class="ab-strip"></div><div class="ab-actions"></div>`,
+        onInit: (element) => {
+          ['pointerdown', 'pointerup', 'pointermove', 'click', 'touchstart', 'touchend'].forEach(ev =>
+            element.addEventListener(ev, e => e.stopPropagation(), { passive: ev.startsWith('touch') ? false : true }));
+          renderViewerBar(pswp);
+          pswp.on('change', () => renderViewerBar(pswp));
+        }
+      });
+    });
+    lb.on('bindEvents', () => { lb.pswp.on('change', () => onSlideChange(lb.pswp)); });
+    lb.on('afterInit', () => { lb.pswp.on('change', () => onSlideChange(lb.pswp)); });
+    lb.init();
+    state.lightbox = lb;
+    return lb;
+  } catch (err) {
+    console.warn('PhotoSwipe unavailable, using fallback viewer', err);
+    state.pswpFailed = true;
+    return null;
+  }
+}
+
+function onSlideChange(pswp) {
+  const list = state.viewerList || [];
+  const idx = pswp.currIndex;
+  for (const j of [idx - 1, idx, idx + 1]) {
+    if (j < 0 || j >= list.length) continue;
+    const item = list[j];
+    if (j === idx) {
+      objectUrlFor(item, 'full').then(url => {
+        setSlideSrc(pswp, j, url);
+        state.fulls.get(item.id) && null;
+      }).catch(err => console.warn('full decrypt failed', item.id, err));
+    }
+    objectUrlFor(item, 'thumb').then(url => {
+      const data = pswp.options.dataSource;
+      if (data && data[j]) data[j].src = data[j].src === TINY ? url : data[j].src;
+      setSlideSrc(pswp, j, url, true);
+    }).catch(() => {});
+  }
+}
+
+function setSlideSrc(pswp, idx, url, onlyIfPlaceholder = false) {
+  const holders = pswp.mainScroll?.itemHolders || [];
+  for (const h of holders) {
+    const slide = h && h.slide;
+    if (!slide || slide.index !== idx) continue;
+    const img = slide.content?.element;
+    if (!img || img.tagName !== 'IMG') continue;
+    if (onlyIfPlaceholder && img.getAttribute('src') !== TINY && img.src) continue;
+    img.src = url;
+  }
+}
+
+function renderViewerBar(pswp) {
+  const bar = pswp.element.querySelector('.pswp__ainus-bar');
+  if (!bar) return;
+  const list = state.viewerList || [];
+  const item = list[pswp.currIndex];
+  if (!item) return;
+  const strip = bar.querySelector('.ab-strip');
+  if (!strip.dataset.built || strip.dataset.count !== String(list.length)) {
+    strip.dataset.built = '1'; strip.dataset.count = String(list.length);
+    strip.innerHTML = '';
+    list.forEach((it, i) => {
+      const b = el('button', 'ab-thumb');
+      b.dataset.i = String(i);
+      const url = state.thumbs.get(it.id);
+      if (url) b.innerHTML = `<img src="${url}" alt="">`;
+      b.addEventListener('click', () => pswp.goTo(i));
+      strip.appendChild(b);
+    });
+  }
+  [...strip.children].forEach((b, i) => b.setAttribute('aria-current', String(i === pswp.currIndex)));
+  const active = strip.children[pswp.currIndex];
+  if (active) {
+    const target = active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2;
+    strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }
+  const actions = bar.querySelector('.ab-actions');
+  const fav = state.favs.has(item.id);
+  actions.innerHTML = `
+    <button data-act="fav" class="${fav ? 'on' : ''}" aria-label="${fav ? t('favRemove') : t('favAdd')}">
+      ${fav ? ICON.heart : ICON.heartLine}<span>${fav ? t('favRemove') : t('favAdd')}</span></button>
+    <button data-act="info" aria-label="${t('info')}">${ICON.info}<span>${t('info')}</span></button>
+    <button data-act="download" aria-label="${t('download')}">${ICON.download}<span>${t('download')}</span></button>
+    <button data-act="delete" class="del" aria-label="${t('delete')}">${ICON.trash}<span>${t('delete')}</span></button>`;
+  actions.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const act = b.dataset.act;
+    if (act === 'fav') toggleFav(item);
+    else if (act === 'info') openInfo(item);
+    else if (act === 'download') downloadItem(item);
+    else if (act === 'delete') openInfo(item, true);
+  }));
+}
+
+async function openViewer(index, list) {
+  list = list || fullUrlList();
+  state.viewerList = list;
+  // make sure the tapped thumbnail is decrypted before the open animation
+  try { await objectUrlFor(list[index], 'thumb'); } catch (e) { console.warn(e); }
+  const lb = await ensureLightbox();
+  const data = makeItems(list);
+  if (lb) {
+    lb.options.dataSource = data;
+    lb.loadAndOpen(index, data);
+    if (lb.pswp) { renderViewerBar(lb.pswp); onSlideChange(lb.pswp); }
+  } else {
+    openFallback(index, list);
+  }
+}
+function openViewerById(id) {
+  const list = fullUrlList();
+  const i = list.findIndex(it => it.id === id);
+  if (i >= 0) openViewer(i, list);
+}
+
+/* --------------------------------------------------------------- fav / info */
+function toggleFav(item) {
+  if (state.favs.has(item.id)) state.favs.delete(item.id); else state.favs.add(item.id);
+  localStorage.setItem(FAV_KEY, JSON.stringify([...state.favs]));
+  const pswp = state.lightbox?.pswp;
+  if (pswp) renderViewerBar(pswp);
+  render();
+  const gridTile = $(`.tile[data-id="${item.id}"]`);
+  if (gridTile) {
+    const h = gridTile.querySelector('.heart');
+    if (state.favs.has(item.id) && !h) gridTile.appendChild(el('div', 'heart', ICON.heart));
+    if (!state.favs.has(item.id) && h) h.remove();
+  }
+}
+
+let infoItem = null, confirming = false;
+function openInfo(item, askDelete = false) {
+  infoItem = item; confirming = !!askDelete;
+  drawInfo();
+  openSheet('#infoSheet');
+}
+function drawInfo() {
+  const it = infoItem; if (!it) return;
+  const rows = $('#infoRows');
+  if (confirming) {
+    rows.innerHTML = `<div class="row"><div class="v"><strong>${t('confirmDelete')}</strong><br><span style="color:var(--text3);font-size:13px">${t('confirmDeleteSub')}</span></div></div>`;
+    $('#infoDelete').textContent = t('delete');
+    return;
+  }
+  const row = (k, v, mono) => `<div class="row"><div class="k">${k}</div><div class="v${mono ? ' mono' : ''}">${v || t('sheetNone')}</div></div>`;
+  rows.innerHTML = [
+    row(t('sheetPrompt'), escapeHtml(it.prompt || t('infoPromptEmpty'))),
+    row(t('sheetModel'), escapeHtml(it.model || '')),
+    row(t('sheetRes'), it.w && it.h ? `${it.w} × ${it.h}` : ''),
+    row(t('sheetDate'), fmtFull(it.date)),
+    row(t('sheetSize'), it.size ? fmtSize(it.size) : ''),
+    row(t('sheetName'), escapeHtml(it.name || '')),
+    row(t('sheetId'), escapeHtml(it.id), true)
+  ].join('');
+}
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function downloadItem(item) {
+  try {
+    const url = await objectUrlFor(item, 'full');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.name || `ainus-${item.id}.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (err) { toast(t('decryptFail')); }
+}
+
+/* ---------------------------------------------------------------- deletion */
+async function deleteItem(item) {
+  const pat = localStorage.getItem(TOKEN_KEY);
+  if (!pat) { closeSheets(); toast(t('tokenNeeded')); openMenu(); return; }
+  try {
+    await ghDelete(item.thumb);
+    await ghDelete(item.src);
+    const manifest = state.manifest;
+    manifest.items = manifest.items.filter(i => i.id !== item.id);
+    await pushManifest(manifest);
+    state.items = state.items.filter(i => i.id !== item.id);
+    state.favs.delete(item.id);
+    state.lightbox?.pswp?.close();
+    closeSheets();
+    renderShell(); render();
+    toast(t('deleteDone'));
+  } catch (err) {
+    console.warn(err);
+    toast(t('deleteFail'));
+  }
+}
+
+/* ------------------------------------------------------------------ GitHub */
+const apiBase = () => `https://api.github.com/repos/${state.repo}/contents/`;
+async function ghHeaders() {
+  const pat = localStorage.getItem(TOKEN_KEY);
+  if (!pat) throw new Error('no-token');
+  return { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+}
+async function ghSha(path) {
+  const res = await fetch(apiBase() + path + '?t=' + Date.now(), { headers: await ghHeaders(), cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('gh-' + res.status);
+  return (await res.json()).sha;
+}
+async function ghPut(path, bytes, message) {
+  const headers = await ghHeaders();
+  const sha = await ghSha(path);
+  const body = { message, content: b64e(bytes), branch: 'main' };
+  if (sha) body.sha = sha;
+  const res = await fetch(apiBase() + path, { method: 'PUT', headers, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error('gh-put-' + res.status + ' ' + (await res.text()).slice(0, 200));
+  return res.json();
+}
+async function ghDelete(path) {
+  const headers = await ghHeaders();
+  const sha = await ghSha(path);
+  if (!sha) return;
+  const res = await fetch(apiBase() + path, {
+    method: 'DELETE', headers,
+    body: JSON.stringify({ message: 'delete ' + path, sha, branch: 'main' })
+  });
+  if (!res.ok) throw new Error('gh-del-' + res.status);
+}
+async function pushManifest(manifest) {
+  manifest.version = 1;
+  manifest.updated = new Date().toISOString();
+  manifest.items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const bytes = enc.encode(JSON.stringify(manifest));
+  await ghPut('manifest.enc', await seal(state.mk, bytes, 'manifest'), `manifest: ${manifest.items.length} photo(s)`);
+  state.manifest = manifest;
+  state.items = manifest.items.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+/* ------------------------------------------------------------------ upload */
+async function uploadFiles(files) {
+  const list = [...files].filter(f => f.type.startsWith('image/'));
+  if (!list.length) return;
+  const pat = localStorage.getItem(TOKEN_KEY);
+  if (!pat) { toast(t('tokenNeeded')); openMenu(); return; }
+  const manifest = JSON.parse(JSON.stringify(state.manifest));
+  let done = 0;
+  for (const file of list) {
+    try {
+      toast(t('uploading', { i: done + 1, n: list.length }), 60000);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const bmp = await createImageBitmap(file).catch(() => null);
+      const w = bmp ? bmp.width : 0, h = bmp ? bmp.height : 0;
+      const hash = await sha256hex(bytes);
+      if (manifest.items.some(i => i.hash === hash)) { done++; continue; }
+      const thumb = await makeThumb(file, bmp);
+      const pid = stampId();
+      await ghPut(`photos/${pid}.enc`, await seal(state.mk, bytes, 'photo:' + pid), `photo: ${file.name}`);
+      await ghPut(`thumbs/${pid}.enc`, await seal(state.mk, thumb, 'thumb:' + pid), `thumb: ${file.name}`);
+      manifest.items.push({
+        id: pid, date: new Date(file.lastModified || Date.now()).toISOString(),
+        w, h, mime: file.type || 'image/jpeg', size: bytes.length, hash,
+        name: file.name, model: '', prompt: '',
+        src: `photos/${pid}.enc`, thumb: `thumbs/${pid}.enc`, thumbW: 400, thumbH: 400
+      });
+      done++;
+    } catch (err) {
+      console.warn('upload failed', file.name, err);
+      toast(t('uploadFail'));
+    }
+  }
+  await pushManifest(manifest);
+  renderShell(); render();
+  toast(t('uploadDone', done));
+}
+function stampId() {
+  const d = new Date();
+  const p = (n, l = 2) => String(n).padStart(l, '0');
+  const rand = [...crypto.getRandomValues(new Uint8Array(3))].map(b => b.toString(16).padStart(2, '0')).join('');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${rand}`;
+}
+async function makeThumb(file, bmp) {
+  bmp = bmp || await createImageBitmap(file);
+  const S = 400;
+  const scale = Math.max(S / bmp.width, S / bmp.height);
+  const cw = bmp.width * scale, ch = bmp.height * scale;
+  const canvas = document.createElement('canvas');
+  canvas.width = S; canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, (S - cw) / 2, (S - ch) / 2, cw, ch);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/* ------------------------------------------------------------- fallback view */
+function openFallback(index, list) {
+  let i = index;
+  const wrap = el('div'); wrap.id = 'fallback';
+  wrap.innerHTML = `<div class="fb-stage"><img alt=""><div class="fb-top"><button class="fb-close">×</button><span class="fb-count"></span></div></div>
+    <div class="fb-nav"><button data-d="-1">‹</button><button data-d="1">›</button></div>`;
+  document.body.appendChild(wrap);
+  const img = wrap.querySelector('img'), counter = wrap.querySelector('.fb-count');
+  const show = async () => {
+    const item = list[i];
+    counter.textContent = `${i + 1} / ${list.length}`;
+    try { img.src = await objectUrlFor(item, 'full'); } catch { img.src = state.thumbs.get(item.id) || TINY; }
+  };
+  wrap.querySelector('.fb-close').onclick = () => wrap.remove();
+  wrap.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    i = Math.min(list.length - 1, Math.max(0, i + Number(b.dataset.d))); show();
+  });
+  let sx = null;
+  wrap.addEventListener('touchstart', e => sx = e.touches[0].clientX);
+  wrap.addEventListener('touchend', e => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) { i = Math.min(list.length - 1, Math.max(0, i + (dx < 0 ? 1 : -1))); show(); }
+  });
+  show();
+}
+
+/* ------------------------------------------------------------------ sheets */
+function openSheet(sel) { $('#scrim').classList.add('on'); $(sel).classList.add('on'); }
+function closeSheets() {
+  $('#scrim').classList.remove('on');
+  $$('.sheet').forEach(s => s.classList.remove('on'));
+  confirming = false;
+}
+function openMenu() {
+  $('#tokenInput').value = localStorage.getItem(TOKEN_KEY) ? '••••••••••••••••' : '';
+  openSheet('#menuSheet');
+}
+
+/* -------------------------------------------------------------- theme / init */
+function applyTheme(v) {
+  localStorage.setItem(THEME_KEY, v);
+  document.documentElement.setAttribute('data-theme', v);
+}
+
+$('#langBtn').addEventListener('click', () => {
+  const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  setLang(next);
+});
+$('#menuBtn').addEventListener('click', openMenu);
+$('#scrim').addEventListener('click', closeSheets);
+$$('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+$('#infoDone').addEventListener('click', closeSheets);
+$('#infoDelete').addEventListener('click', () => {
+  if (!confirming) { confirming = true; drawInfo(); return; }
+  if (infoItem) deleteItem(infoItem);
+});
+$('#tokenSave').addEventListener('click', () => {
+  const v = $('#tokenInput').value.trim();
+  if (!v || v.startsWith('•')) { closeSheets(); return; }
+  localStorage.setItem(TOKEN_KEY, v);
+  toast(t('tokenSaved'));
+  closeSheets();
+});
+$('#lockNow').addEventListener('click', () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+});
+$('#searchBtn').addEventListener('click', () => {
+  const bar = $('#searchbar');
+  const open = bar.classList.toggle('open');
+  if (open) $('#searchInput').focus(); else { $('#searchInput').value = ''; state.query = ''; render(); }
+});
+$('#searchCancel').addEventListener('click', () => {
+  $('#searchbar').classList.remove('open');
+  $('#searchInput').value = ''; state.query = ''; render();
+});
+$('#searchInput').addEventListener('input', (e) => { state.query = e.target.value; render(); });
+$('#uploadBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', (e) => { uploadFiles(e.target.files); e.target.value = ''; });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheets();
+});
+window.addEventListener('scroll', () => {
+  $('#hdr').classList.toggle('scrolled', window.scrollY > 24);
+}, { passive: true });
+
+/* session restore: re-open without asking for the passcode again */
+(async function boot() {
+  applyTheme(localStorage.getItem(THEME_KEY) || 'auto');
+  document.documentElement.lang = lang;
+  buildKeypad(); paintDots(); relabelStatic();
+  renderShell();
+  const saved = sessionStorage.getItem(SESSION_KEY);
+  if (saved) {
+    try {
+      state.mkRaw = b64d(saved);
+      state.mk = await crypto.subtle.importKey('raw', state.mkRaw, 'AES-GCM', false, ['decrypt', 'encrypt']);
+      await openGallery();
+      return;
+    } catch (err) { console.warn('session restore failed', err); sessionStorage.removeItem(SESSION_KEY); }
+  }
+  const metaRes = await fetch('crypto.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+  if (!metaRes || metaRes.status === 404) {
+    $('#lockSub').textContent = t('notReady');
+  }
+})();
+</script>
+</body>
+</html>
