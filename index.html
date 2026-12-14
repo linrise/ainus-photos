@@ -475,7 +475,7 @@ const I18N = {
     photoWord: '사진', videoWord: '동영상', langChanged: '언어를 한국어로 바꿨습니다',
     infoPromptEmpty: '프롬프트 정보가 없습니다', copyPrompt: '프롬프트 복사', copied: '복사했습니다',
     genTab: '🎨 생성', genServer: '로컬 GPU 서버', genCheck: '확인', genChecking: '확인 중', genOnline: '연결됨', genOffline: '오프라인',
-    genServerHint: 'Tailscale 주소로 바꿀 수 있습니다: http://100.92.217.35:8788 · http 주소는 Chrome에서 차단되면 사이트 설정에서 허용이 필요합니다',
+    genServerHint: '기본은 https://gpu.ainus.dev (어디서든 접속). 집·맥북에서만 빠르게 쓰려면 localhost:8788 로 바꿔도 됩니다.',
     genModel: '모델', genPrompt: '프롬프트', genPromptPh: '예: a cozy coffee cup on wooden desk, warm light',
     genRef: '참조 사진', genOpt: '선택', genDrop: '사진을 끌어다 놓거나 눌러서 선택', genRemove: '사진 빼기',
     genStrength: '변형 강도', genSize: '해상도', genSteps: '스텝', genSeed: '시드', genSeedRandom: '랜덤',
@@ -512,7 +512,7 @@ const I18N = {
     photoWord: 'Фото', videoWord: 'Видео', langChanged: 'Язык переключён на русский',
     infoPromptEmpty: 'Промпт не указан', copyPrompt: 'Скопировать промпт', copied: 'Скопировано',
     genTab: '🎨 Генерация', genServer: 'Локальный GPU-сервер', genCheck: 'Проверить', genChecking: 'Проверка', genOnline: 'Связано', genOffline: 'Офлайн',
-    genServerHint: 'Можно указать адрес Tailscale: http://100.92.217.35:8788 · если Chrome блокирует http, разрешите его в настройках сайта',
+    genServerHint: 'По умолчанию https://gpu.ainus.dev (работает откуда угодно). Дома можно переключить на localhost:8788.',
     genModel: 'Модель', genPrompt: 'Промпт', genPromptPh: 'напр. a cozy coffee cup on wooden desk, warm light',
     genRef: 'Референс-фото', genOpt: 'необязательно', genDrop: 'Перетащите фото или нажмите', genRemove: 'Убрать фото',
     genStrength: 'Сила изменения', genSize: 'Разрешение', genSteps: 'Шаги', genSeed: 'Сид', genSeedRandom: 'Случайно',
@@ -549,7 +549,7 @@ const I18N = {
     photoWord: 'Photo', videoWord: 'Video', langChanged: 'Language: English',
     infoPromptEmpty: 'No prompt', copyPrompt: 'Copy prompt', copied: 'Copied',
     genTab: '🎨 Generate', genServer: 'Local GPU server', genCheck: 'Check', genChecking: 'Checking', genOnline: 'Connected', genOffline: 'Offline',
-    genServerHint: 'You can use the Tailscale address: http://100.92.217.35:8788 · if Chrome blocks plain http, allow it in site settings',
+    genServerHint: 'Defaults to https://gpu.ainus.dev (works anywhere). At home you can switch to localhost:8788.',
     genModel: 'Model', genPrompt: 'Prompt', genPromptPh: 'e.g. a cozy coffee cup on wooden desk, warm light',
     genRef: 'Reference photo', genOpt: 'optional', genDrop: 'Drop a photo here or tap to choose', genRemove: 'Remove photo',
     genStrength: 'Strength', genSize: 'Resolution', genSteps: 'Steps', genSeed: 'Seed', genSeedRandom: 'Random',
@@ -1298,8 +1298,27 @@ function genSave(k, v) {
   gen[k] = v;
   try { localStorage.setItem(GEN_LS[k], typeof v === 'boolean' ? (v ? '1' : '0') : String(v)); } catch (e) { }
 }
+const GEN_SERVERS = [
+  { url: 'https://gpu.ainus.dev', label: 'gpu.ainus.dev' },
+  { url: 'http://localhost:8788', label: 'localhost:8788' }
+];
+const GEN_DEFAULT_SERVER = GEN_SERVERS[0].url;
+const GEN_LEGACY_SERVERS = ['http://localhost:8788', 'http://127.0.0.1:8788', 'http://100.92.217.35:8788', 'localhost:8788', '100.92.217.35:8788'];
+
+function genInitialServer() {
+  let saved = '';
+  try { saved = (localStorage.getItem(GEN_LS.server) || '').trim().replace(/\/+$/, ''); } catch (e) { saved = ''; }
+  if (!saved) return GEN_DEFAULT_SERVER;
+  const normalized = saved.replace(/^http:\/\//, 'http://');
+  if (GEN_LEGACY_SERVERS.includes(saved) || GEN_LEGACY_SERVERS.includes(normalized)) {
+    try { localStorage.setItem(GEN_LS.server, GEN_DEFAULT_SERVER); } catch (e) { }
+    return GEN_DEFAULT_SERVER;
+  }
+  return saved;
+}
+
 const gen = {
-  server: (localStorage.getItem(GEN_LS.server) || 'http://localhost:8788').replace(/\/+$/, ''),
+  server: genInitialServer(),
   model: localStorage.getItem(GEN_LS.model) || 'chroma',
   size: localStorage.getItem(GEN_LS.size) || '640x960',
   steps: localStorage.getItem(GEN_LS.steps) || '',
@@ -1331,10 +1350,11 @@ function renderGenerate() {
       <div class="gen-row">
         <label class="gen-label" for="genServer">${t('genServer')}</label>
         <div class="gen-server-line">
-          <input id="genServer" class="gen-input" value="${escapeHtml(gen.server)}" placeholder="http://localhost:8788" spellcheck="false" autocomplete="off" autocapitalize="off">
+          <input id="genServer" class="gen-input" value="${escapeHtml(gen.server)}" placeholder="${GEN_DEFAULT_SERVER}" spellcheck="false" autocomplete="off" autocapitalize="off">
           <button id="genCheck" class="gen-mini">${t('genCheck')}</button>
           <span id="genBadge" class="gen-badge">${t('genChecking')}</span>
         </div>
+        <div class="gen-chips" id="genServers">${GEN_SERVERS.map(s => `<button class="gen-chip" data-server="${escapeHtml(s.url)}" aria-pressed="${gen.server === s.url}">${escapeHtml(s.label)}</button>`).join('')}</div>
         <p class="gen-hint">${t('genServerHint')}</p>
       </div>
       <div class="gen-row">
@@ -1390,6 +1410,10 @@ function wireGenerate() {
   const on = (sel, ev, fn) => { const n = $(sel); if (n) n.addEventListener(ev, fn); };
   on('#genServer', 'change', e => { genSave('server', (e.target.value || '').trim().replace(/\/+$/, '')); gen.checked = false; genHealth(); });
   on('#genCheck', 'click', () => { const v = $('#genServer'); if (v) genSave('server', (v.value || '').trim().replace(/\/+$/, '')); gen.checked = false; genHealth(); });
+  on('#genServers', 'click', e => {
+    const b = e.target.closest('[data-server]'); if (!b) return;
+    genSave('server', b.dataset.server); gen.checked = false; renderGenerate();
+  });
   on('#genModels', 'click', e => {
     const b = e.target.closest('[data-model]'); if (!b) return;
     genSave('model', b.dataset.model); genSave('steps', ''); renderGenerate();
