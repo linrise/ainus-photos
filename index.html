@@ -122,9 +122,9 @@ img{display:block}
 .lang-btn svg{width:15px;height:15px;opacity:.8}
 .lang-btn:active{background:var(--chip2)}
 
-/* segmented control — four equal columns, full width */
+/* segmented control — three equal columns, full width */
 .seg-wrap{display:flex;justify-content:stretch;padding:2px 16px 10px}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border-radius:9px;background:var(--chip);width:100%;max-width:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;border-radius:9px;background:var(--chip);width:100%;max-width:none}
 .seg button{
   display:block;width:100%;min-width:0;height:32px;border-radius:7px;padding:0 3px;
   font-size:clamp(11px,3.1vw,13px);font-weight:600;color:var(--text2);letter-spacing:-.01em;
@@ -296,79 +296,6 @@ body.sel-mode main{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .pswp__counter{font-variant-numeric:tabular-nums}
 .pswp__img{object-fit:contain !important}
 
-/* ------------------------------------------------------------------ generate */
-.gen{max-width:760px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;gap:14px}
-.gen-card{background:var(--card);border:.5px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
-.gen-row{display:flex;flex-direction:column;gap:8px;padding:6px 0 12px;border-bottom:.5px solid var(--line2)}
-.gen-row:last-of-type{border-bottom:0}
-.gen-label{font-size:13px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px}
-.gen-label .gen-opt{font-weight:400;font-size:11.5px;color:var(--text3);background:var(--chip);border-radius:6px;padding:1px 6px}
-.gen-hint{font-size:11.5px;color:var(--text3);margin:0;line-height:1.5}
-.gen-hint code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);border-radius:4px;padding:1px 4px;font-size:11px}
-.gen-server-line{display:flex;align-items:center;gap:8px}
-.gen-input{flex:1;min-width:0;height:38px;border-radius:10px;border:.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:14px;color:var(--text);outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.gen-input:focus{border-color:var(--accent)}
-.gen-mini{height:38px;padding:0 13px;border-radius:10px;background:var(--chip);font-size:13.5px;font-weight:600}
-.gen-mini:active{background:var(--chip2)}
-.gen-badge{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:600;background:var(--chip);color:var(--text3);white-space:nowrap}
-.gen-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--text4)}
-.gen-badge.on{background:color-mix(in srgb,#30d158 18%,transparent);color:#1f9d45}
-.gen-badge.on::before{background:#30d158;box-shadow:0 0 0 3px color-mix(in srgb,#30d158 24%,transparent)}
-.gen-badge.off{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
-.gen-badge.off::before{background:var(--danger)}
-.gen-chips{display:flex;flex-wrap:wrap;gap:7px}
-.gen-chip{height:32px;padding:0 12px;border-radius:16px;background:var(--chip);font-size:13px;font-weight:500;color:var(--text);white-space:nowrap}
-.gen-chip:active{background:var(--chip2)}
-.gen-chip[aria-pressed="true"]{background:var(--accent);color:#fff}
-.gen-chip small{opacity:.6;font-size:11px;margin-left:4px;font-weight:400}
-.gen-text{width:100%;border-radius:12px;border:.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:14.5px;line-height:1.45;color:var(--text);outline:none;resize:vertical;font-family:inherit}
-.gen-text:focus{border-color:var(--accent)}
-.gen-drop{position:relative;border:1.5px dashed var(--line);border-radius:12px;min-height:92px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,background .15s;padding:8px}
-.gen-drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.gen-drop-empty{font-size:13px;color:var(--text3);padding:24px 12px;text-align:center;line-height:1.5}
-.gen-refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%}
-@media (max-width:420px){.gen-refs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.gen-ref{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:var(--bg2)}
-.gen-ref img{width:100%;height:100%;object-fit:cover;display:block}
-.gen-ref-del{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center}
-.gen-ref-add{aspect-ratio:1/1;border-radius:9px;border:1.5px dashed var(--line);color:var(--text3);font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;background:transparent}
-.gen-ref-add:active{border-color:var(--accent);color:var(--accent)}
-.gen-refs-note{grid-column:1/-1;font-size:11.5px;color:var(--text3);text-align:left}
-.gen-strength{display:flex;flex-direction:column;gap:4px;margin-top:4px}
-.gen-strength.hide{display:none}
-.gen-strength-h{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3)}
-.gen-strength-h b{color:var(--text);font-variant-numeric:tabular-nums}
-.gen-strength input[type=range]{width:100%;accent-color:var(--accent)}
-.gen-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
-.gen-grid2 label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text3)}
-.gen-grid2 input{height:38px;border-radius:10px;border:.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:14px;color:var(--text);outline:none;width:100%}
-.gen-seed{display:flex;gap:6px}
-.gen-seed input{flex:1;min-width:0}
-.gen-seed button{width:38px;height:38px;border-radius:10px;background:var(--chip);font-size:16px}
-.gen-toggle{display:flex;align-items:center;gap:10px;padding:12px 0 14px;font-size:14.5px;cursor:pointer}
-.gen-toggle input{appearance:none;width:44px;height:27px;border-radius:14px;background:var(--chip2);position:relative;transition:background .18s;flex:0 0 auto;cursor:pointer}
-.gen-toggle input::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
-.gen-toggle input:checked{background:#30d158}
-.gen-toggle input:checked::after{transform:translateX(17px)}
-.gen-run{width:100%;height:50px;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:8px}.gen-run:active{filter:brightness(.94)}
-.gen-run[disabled]{opacity:.55;pointer-events:none}
-.gen-queue{font-size:12.5px;color:var(--text3);padding:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.gen-queue[hidden]{display:none}
-.gen-queue span{background:var(--chip);border-radius:9px;padding:3px 9px;white-space:nowrap}
-.gen-queue b{color:var(--text2);font-weight:600}
-.gen-note{font-size:12.5px;color:var(--text3);line-height:1.5}
-.gen-status{font-size:13.5px;color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.gen-status .spinner{width:16px;height:16px;border-width:2px}
-.gen-preview{display:flex;align-items:center;justify-content:center;background:var(--bg2);border-radius:12px;min-height:120px;overflow:hidden}
-.gen-preview img{max-width:100%;max-height:min(70vh,720px);object-fit:contain;cursor:zoom-in}
-.gen-preview .gen-empty{font-size:13px;color:var(--text3);padding:34px 12px}
-.gen-actions{display:flex;gap:8px;margin-top:12px}
-.gen-actions button{flex:1;height:42px;border-radius:11px;background:var(--chip);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
-.gen-actions button.primary{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
-.gen-actions button svg{width:18px;height:18px}
-.gen-err{color:var(--danger);font-size:13px;line-height:1.5;word-break:break-word;white-space:pre-wrap}
-@media (max-width:420px){.gen-server-line{flex-wrap:wrap}.gen-input{flex:1 1 100%}.gen-badge{margin-left:auto}.gen-actions{flex-direction:column}}
-
 /* fallback viewer */
 #fallback{position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column}
 #fallback .fb-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
@@ -531,29 +458,12 @@ const I18N = {
     selectedCount: n => `${n}장 선택됨`, deleteSelected: '선택 삭제', deleting: '삭제 중… {n}장',
     confirmDeleteMulti: n => `${n}장의 사진을 삭제할까요?`,
     confirmDeleteMultiSub: '삭제하면 되돌릴 수 없습니다.', deleteDoneMulti: n => `${n}장을 삭제했습니다`,
-    genRefAdd: '사진 추가', genRefMulti: '여러 장 첨부할 수 있습니다',
-    genRefMax: n => `참조 사진은 ${n}장까지입니다`,
-    genRefFirstOnly: '이 모델은 첫 번째 참조 사진만 씁니다',
     empty: '사진이 없습니다', emptyFav: '즐겨찾기한 사진이 없습니다', emptySearch: '검색 결과가 없습니다',
     loading: '보관함을 불러오는 중…', errorTitle: '불러오지 못했습니다', retry: '다시 시도',
     notReady: '보관함이 아직 준비되지 않았습니다', decryptFail: '복호화 실패',
     netFail: '네트워크 오류가 발생했습니다', viewerHint: '두 손가락으로 확대, 좌우로 넘기기',
     photoWord: '사진', videoWord: '동영상', langChanged: '언어를 한국어로 바꿨습니다',
     infoPromptEmpty: '프롬프트 정보가 없습니다', copyPrompt: '프롬프트 복사', copied: '복사했습니다',
-    genTab: '🎨 생성', genServer: '로컬 GPU 서버', genCheck: '확인', genChecking: '확인 중', genOnline: '연결됨', genOffline: '오프라인',
-    genServerHint: '기본은 https://gpu.ainus.dev (어디서든 접속). 집·맥북에서만 빠르게 쓰려면 localhost:8788 로 바꿔도 됩니다.',
-    genModel: '모델', genPrompt: '프롬프트', genPromptPh: '예: a cozy coffee cup on wooden desk, warm light',
-    genRef: '참조 사진', genOpt: '선택', genDrop: '사진을 끌어다 놓거나 눌러서 선택', genRemove: '사진 빼기',
-    genStrength: '변형 강도', genSize: '해상도', genSteps: '스텝', genSeed: '시드', genSeedRandom: '랜덤',
-    genNeg: '네거티브 프롬프트', genNegFill: '기본 채우기', genNegClear: '비우기',
-    genUpload: '갤러리에 자동 업로드', genRun: '이미지 생성',
-    genIdle: '프롬프트를 입력하고 생성을 누르세요', genPreviewEmpty: '결과 이미지가 여기에 표시됩니다',
-    genRunning: '생성 중… {s}초', genWait: '로컬 GPU가 그리는 중입니다', genDone: '완료 · {s}초',
-    genFail: '생성이 실패했습니다', genNeedPrompt: '프롬프트를 입력해 주세요', genNeedImage: '참조 사진을 올려 주세요',
-    genDownload: '다운로드', genOpenLib: '보관함에서 보기', genUploaded: '갤러리에 올렸습니다',
-    genQueue: '대기열에 넣었습니다', genAuth: '패스코드가 서버와 맞지 않습니다', genHuman: '사람이 PC를 쓰는 중이라 잠시 거부됐습니다',
-    genQueueFull: '대기열이 가득 찼습니다', genFetchFail: '결과 이미지를 받지 못했습니다', genOfflineHint: '서버 주소를 확인하고 PC의 Tailscale 연결을 보세요',
-    genRunningBtn: '생성 중…', genRunningOne: '실행 중 1건', genQueuedN: n => `대기 ${n}건`,
   },
   ru: {
     appTitle: 'Медиатека', library: 'Медиатека', favorites: 'Избранное', yearsMonths: 'Год/Месяц',
@@ -576,29 +486,12 @@ const I18N = {
     selectedCount: n => `Выбрано: ${n}`, deleteSelected: 'Удалить выбранные', deleting: 'Удаление… {n}',
     confirmDeleteMulti: n => `Удалить выбранные фото (${n})?`,
     confirmDeleteMultiSub: 'Это действие нельзя отменить.', deleteDoneMulti: n => `Удалено фото: ${n}`,
-    genRefAdd: 'Добавить фото', genRefMulti: 'Можно добавить несколько фото',
-    genRefMax: n => `Не более ${n} референс-фото`,
-    genRefFirstOnly: 'Эта модель использует только первое фото',
     empty: 'Нет фотографий', emptyFav: 'Нет избранных фото', emptySearch: 'Ничего не найдено',
     loading: 'Загрузка медиатеки…', errorTitle: 'Не удалось загрузить', retry: 'Повторить',
     notReady: 'Медиатека ещё не настроена', decryptFail: 'Ошибка расшифровки',
     netFail: 'Ошибка сети', viewerHint: 'Масштаб двумя пальцами, листайте в стороны',
     photoWord: 'Фото', videoWord: 'Видео', langChanged: 'Язык переключён на русский',
     infoPromptEmpty: 'Промпт не указан', copyPrompt: 'Скопировать промпт', copied: 'Скопировано',
-    genTab: '🎨 Генерация', genServer: 'Локальный GPU-сервер', genCheck: 'Проверить', genChecking: 'Проверка', genOnline: 'Связано', genOffline: 'Офлайн',
-    genServerHint: 'По умолчанию https://gpu.ainus.dev (работает откуда угодно). Дома можно переключить на localhost:8788.',
-    genModel: 'Модель', genPrompt: 'Промпт', genPromptPh: 'напр. a cozy coffee cup on wooden desk, warm light',
-    genRef: 'Референс-фото', genOpt: 'необязательно', genDrop: 'Перетащите фото или нажмите', genRemove: 'Убрать фото',
-    genStrength: 'Сила изменения', genSize: 'Разрешение', genSteps: 'Шаги', genSeed: 'Сид', genSeedRandom: 'Случайно',
-    genNeg: 'Негативный промпт', genNegFill: 'Заполнить обычным', genNegClear: 'Очистить',
-    genUpload: 'Автозагрузка в галерею', genRun: 'Сгенерировать',
-    genIdle: 'Введите промпт и нажмите «Сгенерировать»', genPreviewEmpty: 'Результат появится здесь',
-    genRunning: 'Генерация… {s} с', genWait: 'Локальный GPU рисует', genDone: 'Готово · {s} с',
-    genFail: 'Не удалось сгенерировать', genNeedPrompt: 'Введите промпт', genNeedImage: 'Добавьте референс-фото',
-    genDownload: 'Скачать', genOpenLib: 'Открыть в медиатеке', genUploaded: 'Загружено в галерею',
-    genQueue: 'Добавлено в очередь', genAuth: 'Код-пароль не совпадает с сервером', genHuman: 'PC занят человеком, попробуйте позже',
-    genQueueFull: 'Очередь заполнена', genFetchFail: 'Не удалось получить результат', genOfflineHint: 'Проверьте адрес сервера и Tailscale на PC',
-    genRunningBtn: 'Генерация…', genRunningOne: 'Выполняется: 1', genQueuedN: n => `В очереди: ${n}`,
   },
   en: {
     appTitle: 'Photos', library: 'Library', favorites: 'Favorites', yearsMonths: 'Years/Months',
@@ -621,29 +514,12 @@ const I18N = {
     selectedCount: n => `${n} selected`, deleteSelected: 'Delete selected', deleting: 'Deleting… {n}',
     confirmDeleteMulti: n => `Delete ${n} photos?`,
     confirmDeleteMultiSub: 'This cannot be undone.', deleteDoneMulti: n => `Deleted ${n} photo${n === 1 ? '' : 's'}`,
-    genRefAdd: 'Add photo', genRefMulti: 'You can attach several photos',
-    genRefMax: n => `Up to ${n} reference photos`,
-    genRefFirstOnly: 'This model only uses the first photo',
     empty: 'No photos', emptyFav: 'No favorites yet', emptySearch: 'No results',
     loading: 'Loading library…', errorTitle: 'Could not load', retry: 'Try again',
     notReady: 'The library is not set up yet', decryptFail: 'Decryption failed',
     netFail: 'Network error', viewerHint: 'Pinch to zoom, swipe to browse',
     photoWord: 'Photo', videoWord: 'Video', langChanged: 'Language: English',
     infoPromptEmpty: 'No prompt', copyPrompt: 'Copy prompt', copied: 'Copied',
-    genTab: '🎨 Generate', genServer: 'Local GPU server', genCheck: 'Check', genChecking: 'Checking', genOnline: 'Connected', genOffline: 'Offline',
-    genServerHint: 'Defaults to https://gpu.ainus.dev (works anywhere). At home you can switch to localhost:8788.',
-    genModel: 'Model', genPrompt: 'Prompt', genPromptPh: 'e.g. a cozy coffee cup on wooden desk, warm light',
-    genRef: 'Reference photo', genOpt: 'optional', genDrop: 'Drop a photo here or tap to choose', genRemove: 'Remove photo',
-    genStrength: 'Strength', genSize: 'Resolution', genSteps: 'Steps', genSeed: 'Seed', genSeedRandom: 'Random',
-    genNeg: 'Negative prompt', genNegFill: 'Fill default', genNegClear: 'Clear',
-    genUpload: 'Auto-upload to gallery', genRun: 'Generate image',
-    genIdle: 'Type a prompt and press Generate', genPreviewEmpty: 'The result will show up here',
-    genRunning: 'Generating… {s}s', genWait: 'The local GPU is drawing', genDone: 'Done · {s}s',
-    genFail: 'Generation failed', genNeedPrompt: 'Please enter a prompt', genNeedImage: 'Please add a reference photo',
-    genDownload: 'Download', genOpenLib: 'View in library', genUploaded: 'Uploaded to gallery',
-    genQueue: 'Queued', genAuth: 'Passcode does not match the server', genHuman: 'The PC is in use by a person, try later',
-    genQueueFull: 'Queue is full', genFetchFail: 'Could not fetch the result image', genOfflineHint: 'Check the server address and Tailscale on the PC',
-    genRunningBtn: 'Generating…', genRunningOne: '1 running', genQueuedN: n => `${n} queued`,
   }
 };
 
@@ -894,29 +770,27 @@ function renderShell() {
   $('#langLabel').textContent = LANG_NAME[lang];
   const seg = $('#seg');
   seg.innerHTML = '';
-  [['library', 'library'], ['favorites', 'favorites'], ['yearsMonths', 'months'], ['genTab', 'generate']].forEach(([key, val]) => {
+  [['library', 'library'], ['favorites', 'favorites'], ['yearsMonths', 'months']].forEach(([key, val]) => {
     const b = el('button', null, t(key));
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(state.tab === val));
     b.addEventListener('click', () => {
-      if (val === 'generate' && state.sel) { state.sel = false; state.selIds.clear(); }
       state.tab = val; renderShell(); render();
     });
     seg.appendChild(b);
   });
-  const canSelect = state.tab !== 'generate';
   const sbtn = $('#selectBtn');
   if (sbtn) {
-    sbtn.hidden = !canSelect;
+    sbtn.hidden = false;
     sbtn.innerHTML = state.sel ? ICON.selOn : ICON.selOff;
     sbtn.setAttribute('aria-label', state.sel ? t('selectCancel') : t('selectMode'));
     sbtn.setAttribute('aria-pressed', String(!!state.sel));
   }
   const bar = $('#selBar');
-  if (bar) bar.classList.toggle('on', !!state.sel && canSelect);
-  document.body.classList.toggle('sel-mode', !!state.sel && canSelect);
+  if (bar) bar.classList.toggle('on', !!state.sel);
+  document.body.classList.toggle('sel-mode', !!state.sel);
   updateSelBar();
-  $('#count').textContent = (state.tab === 'generate' || !state.items.length) ? '' : t('photoCount', state.items.length);
+  $('#count').textContent = !state.items.length ? '' : t('photoCount', state.items.length);
   $('#searchBtn').setAttribute('aria-label', t('search'));
   $('#menuBtn').setAttribute('aria-label', t('settings'));
   $('#langBtn').setAttribute('aria-label', t('language'));
@@ -989,7 +863,6 @@ function visibleItems() {
 
 function render() {
   const main = $('#main');
-  if (state.tab === 'generate') { renderGenerate(); return; }
   const list = visibleItems();
   main.innerHTML = '';
   if (!state.items.length) {
@@ -1456,604 +1329,7 @@ async function prepUpload(file) {
   return blob && blob.size < file.size ? blob : file;
 }
 
-/* ---------------------------------------------------------------- generate tab */
-const GEN_LS = {
-  server: 'ainus.gen.server', model: 'ainus.gen.model', size: 'ainus.gen.size', steps: 'ainus.gen.steps',
-  neg: 'ainus.gen.neg', strength: 'ainus.gen.strength', upload: 'ainus.gen.upload', seed: 'ainus.gen.seed',
-  prompt: 'ainus.gen.prompt'
-};
-const GEN_DEFAULT_NEG = 'lowres, blurry, worst quality, low quality, watermark, text, logo, jpeg artifacts, deformed hands, extra fingers';
-const GEN_MODELS = [
-  { id: 'chroma', label: 'Chroma', steps: 10 },
-  { id: 'juggernaut', label: 'Juggernaut XL', steps: 30 },
-  { id: 'pony', label: 'Pony v6', steps: 25 },
-  { id: 'edit', label: 'Kontext', steps: 12 }
-];
-const GEN_SIZES = [
-  ['640x960', '640×960 세로 · 빠름'], ['768x1152', '768×1152 세로'], ['1024x1024', '1024×1024 정사각'],
-  ['832x1216', '832×1216'], ['1216x832', '1216×832'], ['768x768', '768×768']
-];
-const GEN_PRESETS = [
-  ['+ 실사 느낌', 'photorealistic, natural skin texture, sharp focus, high detail'],
-  ['+ 50mm 인물렌즈', 'shot on 50mm lens, shallow depth of field, portrait'],
-  ['+ 영화 조명', 'cinematic lighting, dramatic shadows, film still'],
-  ['+ 스튜디오 조명', 'studio lighting, softbox, clean background'],
-  ['+ 애니 고화질 (Pony)', 'score_9, score_8_up, masterpiece, best quality, anime illustration, highly detailed']
-];
-
-function genSave(k, v) {
-  gen[k] = v;
-  try { localStorage.setItem(GEN_LS[k], typeof v === 'boolean' ? (v ? '1' : '0') : String(v)); } catch (e) { }
-}
-const GEN_SERVERS = [
-  { url: 'https://gpu.ainus.dev', label: 'gpu.ainus.dev' },
-  { url: 'http://localhost:8788', label: 'localhost:8788' }
-];
-const GEN_DEFAULT_SERVER = GEN_SERVERS[0].url;
-const GEN_LEGACY_SERVERS = ['http://localhost:8788', 'http://127.0.0.1:8788', 'http://100.92.217.35:8788', 'localhost:8788', '100.92.217.35:8788'];
-
-const GEN_MAX_REFS = 4;
-function genInitialNeg() {
-  let saved = null;
-  try { saved = localStorage.getItem(GEN_LS.neg); } catch (e) { saved = null; }
-  if (saved === null) return '';
-  // earlier builds seeded the default negative prompt; an untouched copy means "no negative"
-  if (String(saved).trim() === GEN_DEFAULT_NEG) {
-    try { localStorage.removeItem(GEN_LS.neg); } catch (e) { }
-    return '';
-  }
-  return saved;
-}
-
-function genInitialServer() {
-  let saved = '';
-  try { saved = (localStorage.getItem(GEN_LS.server) || '').trim().replace(/\/+$/, ''); } catch (e) { saved = ''; }
-  if (!saved) return GEN_DEFAULT_SERVER;
-  const normalized = saved.replace(/^http:\/\//, 'http://');
-  if (GEN_LEGACY_SERVERS.includes(saved) || GEN_LEGACY_SERVERS.includes(normalized)) {
-    try { localStorage.setItem(GEN_LS.server, GEN_DEFAULT_SERVER); } catch (e) { }
-    return GEN_DEFAULT_SERVER;
-  }
-  return saved;
-}
-
-const gen = {
-  server: genInitialServer(),
-  model: localStorage.getItem(GEN_LS.model) || 'chroma',
-  size: localStorage.getItem(GEN_LS.size) || '640x960',
-  steps: localStorage.getItem(GEN_LS.steps) || '',
-  neg: genInitialNeg(),
-  strength: localStorage.getItem(GEN_LS.strength) || '0.6',
-  upload: (localStorage.getItem(GEN_LS.upload) ?? '1') === '1',
-  seed: localStorage.getItem(GEN_LS.seed) || '',
-  prompt: localStorage.getItem(GEN_LS.prompt) || '',
-  refs: [], phase: 'idle', jobId: null, startedAt: 0, elapsedSec: 0,
-  resultUrl: null, resultName: '', uploaded: false, error: '', checked: false,
-  queue: { queued: 0, running: 0 }, pollCount: 0
-};
-if (!GEN_MODELS.some(m => m.id === gen.model)) gen.model = 'chroma';
-const genModelSteps = () => (GEN_MODELS.find(m => m.id === gen.model) || GEN_MODELS[0]).steps;
-
-/* the running job survives a reload, a tab switch and another window:
-   the id (and what it was asked for) sits in localStorage, the truth lives on the node */
-const JOB_LS = 'ainus.gen.job';
-const GEN_STALE_MS = 45 * 60 * 1000;
-function loadGenJob() {
-  try {
-    const v = JSON.parse(localStorage.getItem(JOB_LS) || 'null');
-    return (v && typeof v === 'object' && v.id) ? v : null;
-  } catch (e) { return null; }
-}
-function saveGenJob(patch) {
-  const cur = Object.assign(loadGenJob() || {}, patch, { savedAt: Date.now() });
-  try { localStorage.setItem(JOB_LS, JSON.stringify(cur)); } catch (e) { }
-  return cur;
-}
-function clearGenJob() { try { localStorage.removeItem(JOB_LS); } catch (e) { } }
-
-function genUrl(path) { return gen.server.replace(/\/+$/, '') + path; }
-async function genFetch(path, opts = {}) {
-  const headers = Object.assign({ 'X-Gallery-Passcode': (state.pass || sessionStorage.getItem(PASS_KEY) || '') }, opts.headers || {});
-  return fetch(genUrl(path), Object.assign({ mode: 'cors', cache: 'no-store' }, opts, { headers }));
-}
-
-function renderGenerate() {
-  const main = $('#main');
-  const isEdit = gen.model === 'edit';
-  const modelChips = GEN_MODELS.map(m => `<button class="gen-chip" data-model="${m.id}" aria-pressed="${gen.model === m.id}">${m.label}<small>${m.steps}</small></button>`).join('');
-  const sizeChips = GEN_SIZES.map(([v, l]) => `<button class="gen-chip" data-size="${v}" aria-pressed="${gen.size === v}">${l}</button>`).join('');
-  const presetChips = GEN_PRESETS.map((p, i) => `<button class="gen-chip" data-preset="${i}">${escapeHtml(p[0])}</button>`).join('');
-  main.innerHTML = `<div class="gen">
-    <section class="gen-card">
-      <div class="gen-row">
-        <label class="gen-label" for="genServer">${t('genServer')}</label>
-        <div class="gen-server-line">
-          <input id="genServer" class="gen-input" value="${escapeHtml(gen.server)}" placeholder="${GEN_DEFAULT_SERVER}" spellcheck="false" autocomplete="off" autocapitalize="off">
-          <button id="genCheck" class="gen-mini">${t('genCheck')}</button>
-          <span id="genBadge" class="gen-badge">${t('genChecking')}</span>
-        </div>
-        <div class="gen-chips" id="genServers">${GEN_SERVERS.map(s => `<button class="gen-chip" data-server="${escapeHtml(s.url)}" aria-pressed="${gen.server === s.url}">${escapeHtml(s.label)}</button>`).join('')}</div>
-        <p class="gen-hint">${t('genServerHint')}</p>
-      </div>
-      <div class="gen-row">
-        <label class="gen-label">${t('genModel')}</label>
-        <div class="gen-chips" id="genModels">${modelChips}</div>
-      </div>
-      <div class="gen-row">
-        <label class="gen-label" for="genPrompt">${t('genPrompt')}</label>
-        <textarea id="genPrompt" class="gen-text" rows="3" placeholder="${escapeHtml(t('genPromptPh'))}">${escapeHtml(gen.prompt)}</textarea>
-        <div class="gen-chips" id="genPresets">${presetChips}</div>
-      </div>
-      <div class="gen-row">
-        <label class="gen-label">${t('genRef')} <span class="gen-opt">${t('genOpt')}</span></label>
-        <div class="gen-drop" id="genDrop" tabindex="0" role="button" aria-label="${escapeHtml(t('genDrop'))}">
-          <input type="file" id="genFile" accept="image/*" multiple hidden>
-          ${gen.refs.length ? `<div class="gen-refs">${
-            gen.refs.map((r, i) => `<div class="gen-ref"><img src="${r.data}" alt=""><button type="button" class="gen-ref-del" data-del="${i}" aria-label="${escapeHtml(t('genRemove'))}">✕</button></div>`).join('')
-          }${gen.refs.length < GEN_MAX_REFS ? `<button type="button" class="gen-ref-add" id="genAdd" aria-label="${escapeHtml(t('genRefAdd'))}">+</button>` : ''}<div class="gen-refs-note">${escapeHtml(isEdit ? t('genRefMulti') : t('genRefFirstOnly'))} · ${gen.refs.length}/${GEN_MAX_REFS}</div></div>`
-            : `<div class="gen-drop-empty">${t('genDrop')}</div>`}
-        </div>
-        <div class="gen-strength ${isEdit ? 'hide' : ''}" id="genStrengthWrap">
-          <div class="gen-strength-h"><span>${t('genStrength')}</span><b id="genStrengthVal">${Number(gen.strength).toFixed(2)}</b></div>
-          <input type="range" id="genStrength" min="0.10" max="1.00" step="0.05" value="${gen.strength}">
-        </div>
-      </div>
-      <div class="gen-row">
-        <label class="gen-label">${t('genSize')}</label>
-        <div class="gen-chips" id="genSizes">${sizeChips}</div>
-        <div class="gen-grid2">
-          <label>${t('genSteps')}<input type="number" id="genSteps" min="1" max="80" value="${gen.steps || genModelSteps()}"></label>
-          <label>${t('genSeed')}<div class="gen-seed"><input id="genSeed" inputmode="numeric" placeholder="${t('genSeedRandom')}" value="${escapeHtml(gen.seed)}"><button id="genSeedRand" aria-label="${t('genSeedRandom')}">🎲</button></div></label>
-        </div>
-      </div>
-      <div class="gen-row">
-        <label class="gen-label" for="genNeg">${t('genNeg')}</label>
-        <textarea id="genNeg" class="gen-text" rows="2">${escapeHtml(gen.neg)}</textarea>
-        <div class="gen-chips"><button class="gen-chip" id="genNegFill">${t('genNegFill')}</button><button class="gen-chip" id="genNegClear">${t('genNegClear')}</button></div>
-      </div>
-      <label class="gen-toggle"><input type="checkbox" id="genUpload" ${gen.upload ? 'checked' : ''}><span>${t('genUpload')}</span></label>
-      <div class="gen-queue" id="genQueue" hidden></div>
-      <button class="gen-run" id="genRun" ${gen.phase === 'running' ? 'disabled' : ''}>🚀 ${t(gen.phase === 'running' ? 'genRunningBtn' : 'genRun')}</button>
-    </section>
-    <section class="gen-card">
-      <div class="gen-status" id="genStatus"></div>
-      <div class="gen-preview" id="genPreview"></div>
-      <div class="gen-actions" id="genActions"></div>
-    </section>
-  </div>`;
-  wireGenerate();
-  paintGenResult();
-  paintGenQueue();
-  if (!gen.checked) genHealth();
-  syncGenStatus();
-}
-
-function wireGenerate() {
-  const on = (sel, ev, fn) => { const n = $(sel); if (n) n.addEventListener(ev, fn); };
-  on('#genServer', 'change', e => { genSave('server', (e.target.value || '').trim().replace(/\/+$/, '')); gen.checked = false; genHealth(); });
-  on('#genCheck', 'click', () => { const v = $('#genServer'); if (v) genSave('server', (v.value || '').trim().replace(/\/+$/, '')); gen.checked = false; genHealth(); });
-  on('#genServers', 'click', e => {
-    const b = e.target.closest('[data-server]'); if (!b) return;
-    genSave('server', b.dataset.server); gen.checked = false; renderGenerate();
-  });
-  on('#genModels', 'click', e => {
-    const b = e.target.closest('[data-model]'); if (!b) return;
-    genSave('model', b.dataset.model); genSave('steps', ''); renderGenerate();
-  });
-  on('#genSizes', 'click', e => {
-    const b = e.target.closest('[data-size]'); if (!b) return;
-    genSave('size', b.dataset.size); renderGenerate();
-  });
-  on('#genPresets', 'click', e => {
-    const b = e.target.closest('[data-preset]'); if (!b) return;
-    const add = GEN_PRESETS[Number(b.dataset.preset)][1];
-    const box = $('#genPrompt');
-    const cur = (box.value || '').trim();
-    box.value = cur ? (cur.replace(/,\s*$/, '') + ', ' + add) : add;
-    genSave('prompt', box.value); box.focus();
-  });
-  on('#genPrompt', 'input', e => genSave('prompt', e.target.value));
-  on('#genNeg', 'input', e => genSave('neg', e.target.value));
-  on('#genNegFill', 'click', () => { genSave('neg', GEN_DEFAULT_NEG); $('#genNeg').value = GEN_DEFAULT_NEG; });
-  on('#genNegClear', 'click', () => { genSave('neg', ''); $('#genNeg').value = ''; });
-  on('#genSteps', 'input', e => genSave('steps', e.target.value));
-  on('#genSeed', 'input', e => genSave('seed', e.target.value));
-  on('#genSeedRand', 'click', () => { const v = String(Math.floor(Math.random() * 4294967295)); genSave('seed', v); $('#genSeed').value = v; });
-  on('#genStrength', 'input', e => {
-    genSave('strength', e.target.value);
-    const lab = $('#genStrengthVal'); if (lab) lab.textContent = Number(e.target.value).toFixed(2);
-  });
-  on('#genUpload', 'change', e => genSave('upload', !!e.target.checked));
-  on('#genRun', 'click', genStart);
-  const drop = $('#genDrop'), file = $('#genFile');
-  if (drop && file) {
-    drop.addEventListener('click', e => {
-      const del = e.target.closest('[data-del]');
-      if (del) {
-        e.stopPropagation(); e.preventDefault();
-        gen.refs.splice(Number(del.dataset.del), 1);
-        renderGenerate();
-        return;
-      }
-      if (gen.refs.length >= GEN_MAX_REFS) { toast(t('genRefMax', GEN_MAX_REFS)); return; }
-      file.click();
-    });
-    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
-    file.addEventListener('change', e => { readGenFiles(e.target.files); e.target.value = ''; });
-    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-    drop.addEventListener('drop', e => {
-      const list = e.dataTransfer && e.dataTransfer.files;
-      if (list && list.length) readGenFiles(list);
-    });
-  }
-}
-
-/* One reference photo -> downscaled JPEG data URL. Several photos are allowed; each
-   one is shrunk separately so the whole request stays small. */
-async function encodeGenRef(file, maxSide) {
-  if (!file || !/^image\//.test(file.type || '')) return null;
-  let data = '';
-  try {
-    const bmp = await createImageBitmap(file);
-    const MAX = maxSide || 1280;
-    const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement('canvas');
-    cv.width = Math.max(1, Math.round(bmp.width * scale));
-    cv.height = Math.max(1, Math.round(bmp.height * scale));
-    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-    data = cv.toDataURL('image/jpeg', 0.92);
-  } catch (e) {
-    data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); }).catch(() => '');
-  }
-  if (!data) return null;
-  return { data, name: (file.name || 'reference').replace(/\.[^.]+$/, '') + '.jpg' };
-}
-
-async function readGenFiles(fileList) {
-  const files = [...(fileList || [])];
-  if (!files.length) return;
-  const room = GEN_MAX_REFS - gen.refs.length;
-  if (room <= 0) { toast(t('genRefMax', GEN_MAX_REFS)); return; }
-  if (files.length > room) toast(t('genRefMax', GEN_MAX_REFS));
-  const maxSide = gen.refs.length ? 1024 : 1280;
-  const added = [];
-  for (const file of files.slice(0, room)) {
-    const ref = await encodeGenRef(file, maxSide);
-    if (ref) added.push(ref);
-  }
-  if (!added.length) { toast(t('genNeedImage')); return; }
-  gen.refs = gen.refs.concat(added).slice(0, GEN_MAX_REFS);
-  renderGenerate();
-}
-
-async function genHealth() {
-  const badge = $('#genBadge');
-  if (badge) { badge.className = 'gen-badge'; badge.textContent = t('genChecking'); }
-  try {
-    const ctrl = new AbortController();
-    const tm = setTimeout(() => ctrl.abort(), 6000);
-    const res = await genFetch('/health', { signal: ctrl.signal });
-    clearTimeout(tm);
-    if (!res.ok) throw new Error('http-' + res.status);
-    gen.checked = true;
-    if (badge) { badge.className = 'gen-badge on'; badge.textContent = t('genOnline'); }
-    return true;
-  } catch (err) {
-    gen.checked = true;
-    if (badge) { badge.className = 'gen-badge off'; badge.textContent = t('genOffline'); badge.title = t('genOfflineHint'); }
-    return false;
-  }
-}
-
-function genErrText(status, body) {
-  const code = (body && body.detail && (body.detail.error || body.detail)) || '';
-  if (code === 'human_in_use') return t('genHuman');
-  if (code === 'queue_full') return t('genQueueFull');
-  if (code === 'unauthorized' || status === 401) return t('genAuth');
-  if (status === 0) return t('genOfflineHint');
-  return (typeof code === 'string' && code ? code : '') + (status ? ' (HTTP ' + status + ')' : '');
-}
-
-function genFail(err) {
-  clearTimeout(gen.timer);
-  gen.phase = 'error';
-  gen.error = (err && err.message) ? err.message : String(err || t('genFail'));
-  renderGenerate();
-}
-
-function paintGenResult() {
-  const st = $('#genStatus'), pv = $('#genPreview'), ac = $('#genActions');
-  if (!st || !pv || !ac) return;
-  if (gen.phase === 'running') {
-    const q = gen.queue || { queued: 0, running: 0 };
-    const extra = (q.queued ? `<span class="gen-badge" style="height:22px;font-size:11.5px">${escapeHtml(t('genQueuedN', q.queued))}</span>` : '');
-    st.innerHTML = `<div class="spinner"></div><span>${t('genRunning', { s: genElapsed() })}</span>${extra}`;
-    pv.innerHTML = `<div class="gen-empty">${t('genWait')}</div>`;
-    ac.innerHTML = '';
-    return;
-  }
-  if (gen.phase === 'error') {
-    st.innerHTML = `<span class="gen-err">${escapeHtml(t('genFail'))}: ${escapeHtml(gen.error)}</span>`;
-    pv.innerHTML = `<div class="gen-empty">${t('genPreviewEmpty')}</div>`;
-    ac.innerHTML = '';
-    return;
-  }
-  if (gen.phase === 'done' && gen.resultUrl) {
-    st.innerHTML = `<span>✅ ${t('genDone', { s: gen.elapsedSec }) || ''}</span>${gen.uploaded ? `<span class="gen-badge on" style="height:22px;font-size:11.5px">${t('genUploaded')}</span>` : ''}`;
-    pv.innerHTML = `<img id="genImg" src="${gen.resultUrl}" alt="">`;
-    const img = $('#genImg');
-    if (img) img.addEventListener('click', () => window.open(gen.resultUrl, '_blank'));
-    ac.innerHTML = `<button class="primary" id="genGoLib">${ICON.photo}<span>${t('genOpenLib')}</span></button>` +
-      `<button id="genDl">${ICON.download}<span>${t('genDownload')}</span></button>`;
-    const goLib = $('#genGoLib'), dl = $('#genDl');
-    if (goLib) goLib.addEventListener('click', () => { state.tab = 'library'; renderShell(); render(); });
-    if (dl) dl.addEventListener('click', () => {
-      const a = document.createElement('a'); a.href = gen.resultUrl; a.download = gen.resultName || 'ainus.png';
-      document.body.appendChild(a); a.click(); a.remove();
-    });
-    return;
-  }
-  st.innerHTML = `<span>${t('genIdle')}</span>`;
-  pv.innerHTML = `<div class="gen-empty">${t('genPreviewEmpty')}</div>`;
-  ac.innerHTML = '';
-}
-
-function genElapsed() {
-  return gen.startedAt ? Math.max(0, Math.round((Date.now() - gen.startedAt) / 1000)) : 0;
-}
-
-async function genStart() {
-  if (gen.phase === 'running') return;
-  const prompt = (($('#genPrompt') && $('#genPrompt').value) || '').trim();
-  genSave('prompt', prompt);
-  if (!prompt) { toast(t('genNeedPrompt')); return; }
-  if (gen.model === 'edit' && !gen.refs.length) { toast(t('genNeedImage')); return; }
-  const steps = Math.max(1, Math.min(80, parseInt(($('#genSteps') && $('#genSteps').value) || '', 10) || genModelSteps()));
-  const seed = parseInt(($('#genSeed') && $('#genSeed').value) || '', 10);
-  const body = {
-    model: gen.model, prompt, size: gen.size, steps,
-    negative: (($('#genNeg') && $('#genNeg').value) || '').trim(),
-    seed: Number.isFinite(seed) ? seed : -1,
-    upload_gallery: !!gen.upload
-  };
-  if (gen.model !== 'edit') body.strength = Number(gen.strength) || 0.6;
-  if (gen.refs.length) {
-    body.images_base64 = gen.refs.map(r => r.data);
-    body.images_names = gen.refs.map(r => r.name);
-    // older node builds only read the single field, so it stays in sync with the first photo
-    body.image_base64 = gen.refs[0].data;
-    body.image_name = gen.refs[0].name;
-  }
-  gen.phase = 'running'; gen.error = ''; gen.jobId = null; gen.resultUrl = null;
-  gen.uploaded = false; gen.startedAt = Date.now(); gen.pollFails = 0; gen.pollCount = 0;
-  renderGenerate();
-  try {
-    const res = await genFetch('/generate', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(genErrText(res.status, j));
-    gen.jobId = j.job_id || j.id || (j.job && j.job.id);
-    if (!gen.jobId) throw new Error('no_job_id');
-    saveGenJob({ id: gen.jobId, model: gen.model, prompt, size: gen.size, steps, upload: !!gen.upload,
-                 refs: gen.refs.length, startedAt: gen.startedAt, state: 'queued' });
-    genPoll();
-  } catch (err) {
-    clearGenJob();
-    genFail(err);
-  }
-}
-
-/* the node answers a full queue quickly; polling every 1.5s of a multi-minute job is
-   wasted traffic, so it eases off after the first half minute and stops while the tab
-   is hidden (the next return syncs once, then polling picks up again) */
-function genPollEvery() { return (gen.pollCount || 0) < 20 ? 1500 : 3000; }
-
-function genPoll() {
-  clearTimeout(gen.timer);
-  gen.timer = setTimeout(async () => {
-    if (!gen.jobId) return;
-    if (gen.phase !== 'running') return;
-    if (document.hidden) { gen.timer = setTimeout(genPoll, 2500); return; }
-    gen.pollCount = (gen.pollCount || 0) + 1;
-    try {
-      const res = await genFetch('/jobs/' + encodeURIComponent(gen.jobId));
-      if (!res.ok) throw new Error('jobs ' + res.status);
-      const j = await res.json();
-      const job = j.job || j;
-      const st = String(job.state || job.status || '');
-      if (st === 'done' || st === 'error' || st === 'failed' || st === 'canceled' || st === 'cancelled') {
-        await genFinish(job, st);
-        return;
-      }
-      const pos = Number(job.queue_position) || 0;
-      if (pos > 1) gen.queue = { queued: pos - 1, running: 1 };
-      paintGenResult();
-      paintGenQueue();
-      genPoll();
-    } catch (err) {
-      gen.pollFails = (gen.pollFails || 0) + 1;
-      if (gen.pollFails > 8) { genFail(err); return; }
-      paintGenResult();
-      genPoll();
-    }
-  }, genPollEvery());
-}
-
-async function outputUrlFor(name) {
-  for (const p of ['/outputs/', '/files/']) {
-    try {
-      const r = await genFetch(p + encodeURIComponent(name));
-      if (!r.ok) continue;
-      const blob = await r.blob();
-      return URL.createObjectURL(blob);
-    } catch (e) { }
-  }
-  return '';
-}
-
-async function genFinish(job, st) {
-  gen.elapsedSec = genElapsed();
-  if (st !== 'done') {
-    clearGenJob();
-    genFail(new Error(job.error || st));
-    return;
-  }
-  const name = job.output || job.file || job.filename || String(job.url || '').split('/').pop();
-  if (!name) { clearGenJob(); genFail(new Error('no_output')); return; }
-  const url = await outputUrlFor(name);
-  if (!url) { clearGenJob(); genFail(new Error(t('genFetchFail'))); return; }
-  gen.resultUrl = url;
-  gen.resultName = name;
-  gen.uploaded = !!(job.gallery && job.gallery.ok) || !!(job.upload_gallery) || !!gen.upload;
-  gen.phase = 'done';
-  gen.jobId = job.id || gen.jobId;
-  saveGenJob({ id: gen.jobId, state: 'done', output: name, uploaded: !!gen.uploaded,
-               elapsedSec: gen.elapsedSec, model: job.model || gen.model });
-  renderGenerate();
-  if (gen.upload) refreshManifestQuiet();
-}
-
-/* ------------------------------------------- pick a running job back up, any window */
-let genSyncAt = 0, genSyncBusy = false;
-
-async function genQueueSnapshot() {
-  try {
-    const res = await genFetch('/health');
-    if (!res.ok) return null;
-    const j = await res.json();
-    const q = j.queue || {};
-    gen.queue = { queued: Number(q.queued) || 0, running: Number(q.running) || 0 };
-    gen.checked = true;
-    const badge = $('#genBadge');
-    if (badge) { badge.className = 'gen-badge on'; badge.textContent = t('genOnline'); }
-    return j;
-  } catch (e) { return null; }
-}
-function paintGenQueue() {
-  const box = $('#genQueue');
-  if (!box) return;
-  const q = gen.queue || { queued: 0, running: 0 };
-  const bits = [];
-  if (q.running) bits.push(`<span>${t('genRunningOne')}</span>`);
-  if (q.queued) bits.push(`<span>${t('genQueuedN', q.queued)}</span>`);
-  box.innerHTML = bits.join('');
-  box.hidden = bits.length === 0;
-}
-
-/* Reads the node once (health + the job record), then puts the tab back into the
-   state it really is in: running (polling resumed), done (result + gallery), gone. */
-async function syncGenStatus(opts = {}) {
-  if (genSyncBusy) return;
-  const now = Date.now();
-  if (!opts.force && now - genSyncAt < 4000) return;
-  genSyncAt = now; genSyncBusy = true;
-  try {
-    const health = await genQueueSnapshot();
-    if (health === null) { paintGenQueue(); return; }
-    const saved = loadGenJob();
-    let jobId = gen.phase === 'running' ? gen.jobId : '';
-    if (!jobId && saved) jobId = saved.id;
-    if (!jobId && health.queue && health.queue.current_job) jobId = health.queue.current_job;
-    if (!jobId) {
-      // nothing of ours is running, but the node may be busy for another window
-      if ((gen.queue.running || gen.queue.queued) && opts.adopt !== false) {
-        try {
-          const r = await genFetch('/jobs?limit=8');
-          const list = r.ok ? ((await r.json()).jobs || []) : [];
-          const live = list.filter(x => x.state === 'queued' || x.state === 'running')
-            .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))[0];
-          if (live) jobId = live.id;
-        } catch (e) { }
-      }
-      if (!jobId) { paintGenQueue(); return; }
-    }
-    const res = await genFetch('/jobs/' + encodeURIComponent(jobId));
-    if (!res.ok) {
-      if (res.status === 404) clearGenJob();
-      paintGenQueue();
-      return;
-    }
-    const job = (await res.json()).job || {};
-    const st = String(job.state || job.status || '');
-    const created = Number(job.created_at || 0) * 1000;
-    if (st === 'queued' || st === 'running') {
-      if (created && Date.now() - created > GEN_STALE_MS) {
-        // the node was restarted under it: do not keep a dead job on screen forever
-        clearGenJob();
-        gen.jobId = null; gen.phase = 'idle';
-        if (state.tab === 'generate') renderGenerate();
-        return;
-      }
-      const wasRunning = gen.phase === 'running' && gen.jobId === jobId;
-      gen.jobId = job.id || jobId;
-      gen.phase = 'running';
-      gen.pollFails = 0;
-      gen.pollCount = wasRunning ? (gen.pollCount || 0) : 0;
-      gen.startedAt = created || Number(job.started_at || 0) * 1000 || Date.now();
-      if (!wasRunning) { gen.resultUrl = null; gen.uploaded = false; gen.error = ''; }
-      if (job.model && !wasRunning) gen.model = job.model;
-      saveGenJob({ id: gen.jobId, state: st, model: job.model || gen.model, startedAt: gen.startedAt });
-      if (state.tab === 'generate') { renderGenerate(); genPoll(); }
-      return;
-    }
-    if (st === 'done') {
-      const name = job.file || job.output || String(job.url || '').split('/').pop();
-      if (name && gen.resultName !== name) {
-        const url = await outputUrlFor(name);
-        if (url) {
-          gen.resultUrl = url;
-          gen.resultName = name;
-          gen.elapsedSec = Math.round(Number(job.duration_s) || 0);
-          gen.uploaded = !!(saved && saved.uploaded) || !!gen.upload;
-          gen.phase = 'done';
-          gen.jobId = job.id || jobId;
-          saveGenJob({ id: gen.jobId, state: 'done', output: name, uploaded: !!gen.uploaded, elapsedSec: gen.elapsedSec });
-          if (state.tab === 'generate') renderGenerate();
-          if (gen.upload) refreshManifestQuiet();
-        }
-      }
-      return;
-    }
-    // error / canceled / unknown
-    clearGenJob();
-    if (gen.phase === 'running') { gen.jobId = null; genFail(new Error(job.error || st)); }
-    else paintGenQueue();
-  } catch (err) {
-    console.warn('gen sync failed', err);
-  } finally {
-    genSyncBusy = false;
-  }
-}
-
-/* coming back to the tab, or a fresh page, is the moment the node is asked what is
-   actually running — cheap (two small GETs) and throttled */
-function resumeGenStatus() {
-  if (!state.pass || !state.mkRaw) return;
-  if (genSyncBusy) return;
-  if (Date.now() - genSyncAt < 2500) return;
-  syncGenStatus({ force: true }).then(() => { if (state.tab === 'generate') paintGenResult(); });
-}
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) resumeGenStatus(); });
-  window.addEventListener('pageshow', () => resumeGenStatus());
-  window.addEventListener('focus', () => resumeGenStatus());
-}
-
-async function refreshManifestQuiet() {
-  try {
-    const res = await apiFetch('/api/manifest', { headers: { 'Accept': 'application/octet-stream' } });
-    const sealed = new Uint8Array(await res.arrayBuffer());
-    const bytes = await unseal(state.mkRaw, sealed, 'manifest');
-    setManifest(JSON.parse(new TextDecoder().decode(bytes)));
-    renderShell();
-    if (state.tab !== 'generate') render();
-    toast(t('genUploaded'));
-  } catch (err) { console.warn('manifest refresh failed', err); }
-}
-
-/* ------------------------------------------------------------- fallback view */
+/* fallback view */
 function openFallback(index, list) {
   let i = index;
   const wrap = el('div'); wrap.id = 'fallback';
