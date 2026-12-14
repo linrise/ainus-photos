@@ -182,12 +182,12 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 
 /* ------------------------------------------------------------------ sheets */
 .scrim{
-  position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
+  position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
   transition:opacity .25s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
 }
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{
-  position:fixed;left:0;right:0;bottom:0;z-index:81;background:var(--glass2);visibility:hidden;
+  position:fixed;left:0;right:0;bottom:0;z-index:200001;background:var(--glass2);visibility:hidden;
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);
   transform:translateY(102%);transition:transform .3s cubic-bezier(.32,.72,0,1);
@@ -232,7 +232,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 /* toast */
 #toast{
   position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translate(-50%,16px);
-  z-index:200;background:rgba(28,28,30,.94);color:#fff;padding:10px 18px;border-radius:22px;
+  z-index:300000;background:rgba(28,28,30,.94);color:#fff;padding:10px 18px;border-radius:22px;
   font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;
   transition:opacity .22s ease, transform .22s ease;max-width:88vw;text-align:center;
 }
@@ -917,6 +917,7 @@ function renderViewerBar(pswp) {
     list.forEach((it, i) => {
       const b = el('button', 'ab-thumb');
       b.dataset.i = String(i);
+      b.setAttribute('aria-label', (it.prompt || it.name || it.id));
       const url = state.thumbs.get(it.id);
       if (url) b.innerHTML = `<img src="${url}" alt="">`;
       b.addEventListener('click', () => pswp.goTo(i));
