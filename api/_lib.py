@@ -253,9 +253,12 @@ class Store:
             head = self._git_json("GET", "git/ref/heads/%s" % self.branch)
             parent = head["object"]["sha"]
             tree = self._git_json("GET", "git/commits/%s" % parent)["tree"]["sha"]
+            # one recursive listing serves both the conflict check and the
+            # "only delete blobs that are really there" filter (a tree entry with
+            # sha:null for a path that does not exist makes GitHub reject the tree)
+            listing = self._git_json("GET", "git/trees/%s?recursive=1" % tree).get("tree", [])
+            now = {e.get("path"): e.get("sha") for e in listing if e.get("type") == "blob"}
             if expect:
-                entries = self._git_json("GET", "git/trees/%s" % tree).get("tree", [])
-                now = {e.get("path"): e.get("sha") for e in entries}
                 stale = [p for p, sha in expect.items() if now.get(p) != sha]
                 if stale:
                     if attempt == attempts - 1:
@@ -269,7 +272,8 @@ class Store:
                                        "encoding": "base64"})
                 entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
             for path in deletes:
-                entries.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
+                if path in now:
+                    entries.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
             if not entries:
                 return parent
             new_tree = self._git_json("POST", "git/trees",
