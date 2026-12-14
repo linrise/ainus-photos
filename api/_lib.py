@@ -140,38 +140,50 @@ class Store:
             raise
 
     def get_bytes(self, path: str) -> bytes | None:
+        data, _ = self.get_with_sha(path)
+        return data
+
+    def sha_of(self, path: str) -> str | None:
+        """Git blob sha of a path at the branch head, or None when it is absent."""
         if self.local:
             full = self._local_path(path)
             if not os.path.exists(full):
                 return None
             with open(full, "rb") as fh:
-                return fh.read()
-        status, raw = self._gh("GET", "contents/%s?ref=%s" % (path, self.branch),
-                               accept="application/vnd.github.raw")
-        if status == 404:
-            return None
+                return hashlib.sha1(fh.read()).hexdigest()
+        status, raw = self._gh("GET", "git/trees/%s?recursive=1" % self.branch)
         if status != 200:
-            raise RuntimeError("github read %s: %s" % (path, status))
-        return raw
+            raise RuntimeError("github tree: %s" % status)
+        for entry in json.loads(raw).get("tree", []):
+            if entry.get("path") == path and entry.get("type") == "blob":
+                return entry.get("sha")
+        return None
 
     def get_with_sha(self, path: str):
-        """Return (bytes|None, sha|None) in a single round trip when possible."""
+        """Return (bytes|None, sha|None).
+
+        The Git blob API is used rather than the contents API: the contents API
+        answers text files as a re-encoded string, which silently corrupts
+        AES-GCM blobs (InvalidTag on the other side).
+        """
         if self.local:
-            data = self.get_bytes(path)
-            if data is None:
+            full = self._local_path(path)
+            if not os.path.exists(full):
                 return None, None
+            with open(full, "rb") as fh:
+                data = fh.read()
             return data, hashlib.sha1(data).hexdigest()
-        status, raw = self._gh("GET", "contents/%s?ref=%s" % (path, self.branch))
-        if status == 404:
+        sha = self.sha_of(path)
+        if not sha:
             return None, None
+        status, raw = self._gh("GET", "git/blobs/%s" % sha)
         if status != 200:
-            raise RuntimeError("github read %s: %s" % (path, status))
+            raise RuntimeError("github blob %s: %s" % (path, status))
         meta = json.loads(raw)
-        sha = meta.get("sha")
         content = meta.get("content") or ""
-        if content:
+        if meta.get("encoding") == "base64":
             return base64.b64decode(content), sha
-        return self.get_bytes(path), sha
+        return content.encode("utf-8"), sha
 
     def put(self, path: str, data: bytes, message: str, sha: str | None = None) -> None:
         if self.local:
@@ -181,7 +193,7 @@ class Store:
                 fh.write(data)
             return
         if sha is None:
-            _, sha = self.get_with_sha(path)
+            sha = self.sha_of(path)
         body = {"message": message, "content": base64.b64encode(data).decode(),
                 "branch": self.branch}
         if sha:
@@ -198,7 +210,7 @@ class Store:
             if os.path.exists(full):
                 os.remove(full)
             return
-        _, sha = self.get_with_sha(path)
+        sha = self.sha_of(path)
         if not sha:
             return
         status, raw = self._gh("DELETE", "contents/%s" % path,

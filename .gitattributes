@@ -1,0 +1,3 @@
+*.enc binary
+photos/** binary
+thumbs/** binary
