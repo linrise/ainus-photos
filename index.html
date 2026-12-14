@@ -862,7 +862,8 @@ function fullUrlList() { return state.order || state.items; }
 
 function makeItems(list) {
   return list.map(it => ({
-    src: state.fulls.get(it.id) || TINY,
+    // never fall back to the 1x1 placeholder: a square thumb still beats a black frame
+    src: state.fulls.get(it.id) || state.thumbs.get(it.id) || TINY,
     msrc: state.thumbs.get(it.id) || TINY,
     width: it.w || 1200,
     height: it.h || 1600,
@@ -923,12 +924,34 @@ function onSlideChange(pswp) {
   for (const j of [idx - 1, idx, idx + 1]) {
     if (j < 0 || j >= list.length) continue;
     const item = list[j];
-    objectUrlFor(item, 'full').then(url => {
+    objectUrlFor(item, 'full').then(async url => {
       const data = pswp.options.dataSource;
-      if (data && data[j]) data[j].src = url;
+      const entry = data && data[j];
+      if (entry) entry.src = url;
       setSlideSrc(pswp, j, url);
+      // the manifest ratio is only an estimate — re-measure the real bitmap so
+      // PhotoSwipe relayouts the slide instead of leaving it on the placeholder box
+      const size = await naturalSize(url);
+      if (size.w && size.h) {
+        if (entry) { entry.width = size.w; entry.height = size.h; }
+        const holder = pswp.mainScroll?.itemHolders?.[j];
+        const slide = holder && holder.slide;
+        if (slide && 'width' in slide) { slide.width = size.w; slide.height = size.h; }
+      }
+      if (typeof pswp.refreshSlideContent === 'function') {
+        try { pswp.refreshSlideContent(j); } catch (e) { console.warn('refreshSlideContent failed', j, e); }
+      }
     }).catch(err => console.warn('full decrypt failed', item.id, err));
   }
+}
+
+function naturalSize(url) {
+  return new Promise(resolve => {
+    const probe = new Image();
+    probe.onload = () => resolve({ w: probe.naturalWidth || 0, h: probe.naturalHeight || 0 });
+    probe.onerror = () => resolve({ w: 0, h: 0 });
+    probe.src = url;
+  });
 }
 
 function setSlideSrc(pswp, idx, url, onlyIfPlaceholder = false) {
@@ -990,8 +1013,11 @@ function renderViewerBar(pswp) {
 async function openViewer(index, list) {
   list = list || fullUrlList();
   state.viewerList = list;
-  // make sure the tapped thumbnail is decrypted before the open animation
-  try { await objectUrlFor(list[index], 'thumb'); } catch (e) { console.warn(e); }
+  const tapped = list[index];
+  // decrypt the tapped picture's thumb and full image before the open animation, so the
+  // viewer opens straight on the real picture and never on the transparent 1x1 placeholder
+  try { await objectUrlFor(tapped, 'thumb'); } catch (e) { console.warn(e); }
+  try { await objectUrlFor(tapped, 'full'); } catch (e) { console.warn('full decrypt failed', tapped.id, e); }
   const lb = await ensureLightbox();
   const data = makeItems(list);
   if (lb) {
