@@ -358,12 +358,8 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
   <div class="group-label" data-i18n="theme">테마</div>
   <div class="opt-list" id="themeList"></div>
 
-  <div class="group-label" data-i18n="token">GitHub 토큰</div>
-  <p class="note" data-i18n="tokenDesc"></p>
-  <div class="field">
-    <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:tokenPlaceholder">
-  </div>
-  <button class="plain-btn" id="tokenSave" data-i18n="tokenSave">토큰 저장</button>
+  <div class="group-label" data-i18n="syncTitle">연결</div>
+  <p class="note" data-i18n="syncDesc"></p>
   <button class="plain-btn" id="lockNow" data-i18n="lockNow">지금 잠그기</button>
   <p class="note" id="verNote"></p>
 </div>
@@ -382,6 +378,7 @@ const FAV_KEY = 'ainus.fav';
 const LANG_KEY = 'ainus.lang';
 const THEME_KEY = 'ainus.theme';
 const TOKEN_KEY = 'ainus.gh.pat';
+const PASS_KEY = 'ainus.pass';
 const REPO_KEY = 'ainus.repo';
 const DEFAULT_REPO = 'linrise/ainus-photos';
 const LANGS = ['ko', 'ru', 'en'];
@@ -397,10 +394,9 @@ const I18N = {
     photoCount: n => `사진 ${n}장`, upload: '업로드', uploading: '업로드 중… {i}/{n}',
     uploadDone: n => `${n}장을 올렸습니다`, uploadFail: '업로드에 실패했습니다',
     settings: '설정', language: '언어', theme: '테마', themeAuto: '자동', themeLight: '라이트', themeDark: '다크',
-    token: 'GitHub 토큰', tokenPlaceholder: 'ghp_… 또는 github_pat_…',
-    tokenDesc: '브라우저에서 바로 사진을 올리거나 지우려면 이 저장소의 쓰기 권한이 있는 토큰이 필요합니다. 토큰은 이 브라우저에만 저장됩니다.',
-    tokenSave: '토큰 저장', tokenSaved: '토큰을 저장했습니다', tokenCleared: '토큰을 지웠습니다',
-    tokenNeeded: '먼저 설정에서 GitHub 토큰을 넣어 주세요', lockNow: '지금 잠그기',
+    syncTitle: '연결',
+    syncDesc: '이 보관함은 서버(gallery.ainus.dev)를 거쳐 저장됩니다. 패스코드만으로 사진을 올리고 지울 수 있고, 즐겨찾기는 모든 기기에서 함께 보입니다.',
+    tokenNeeded: '먼저 잠금을 풀어 주세요', lockNow: '지금 잠그기',
     info: '정보', download: '다운로드', delete: '삭제', favAdd: '즐겨찾기', favRemove: '즐겨찾기 해제',
     zoom: '확대', close: '닫기',
     sheetPrompt: '프롬프트', sheetModel: '모델', sheetRes: '해상도', sheetDate: '촬영 일시',
@@ -422,10 +418,9 @@ const I18N = {
     photoCount: n => `${n} фото`, upload: 'Загрузить', uploading: 'Загрузка… {i}/{n}',
     uploadDone: n => `Загружено фото: ${n}`, uploadFail: 'Не удалось загрузить',
     settings: 'Настройки', language: 'Язык', theme: 'Тема', themeAuto: 'Авто', themeLight: 'Светлая', themeDark: 'Тёмная',
-    token: 'Токен GitHub', tokenPlaceholder: 'ghp_… или github_pat_…',
-    tokenDesc: 'Чтобы загружать и удалять фото прямо в браузере, нужен токен с правом записи в этот репозиторий. Токен хранится только в этом браузере.',
-    tokenSave: 'Сохранить токен', tokenSaved: 'Токен сохранён', tokenCleared: 'Токен удалён',
-    tokenNeeded: 'Сначала добавьте токен GitHub в настройках', lockNow: 'Заблокировать',
+    syncTitle: 'Подключение',
+    syncDesc: 'Медиатека работает через сервер (gallery.ainus.dev). Достаточно кода-пароля, чтобы загружать и удалять фото; избранное видно на всех устройствах.',
+    tokenNeeded: 'Сначала разблокируйте медиатеку', lockNow: 'Заблокировать',
     info: 'Информация', download: 'Скачать', delete: 'Удалить', favAdd: 'В избранное', favRemove: 'Убрать из избранного',
     zoom: 'Увеличить', close: 'Закрыть',
     sheetPrompt: 'Промпт', sheetModel: 'Модель', sheetRes: 'Разрешение', sheetDate: 'Дата съёмки',
@@ -447,10 +442,9 @@ const I18N = {
     photoCount: n => `${n} photo${n === 1 ? '' : 's'}`, upload: 'Upload', uploading: 'Uploading… {i}/{n}',
     uploadDone: n => `Uploaded ${n} photo${n === 1 ? '' : 's'}`, uploadFail: 'Upload failed',
     settings: 'Settings', language: 'Language', theme: 'Theme', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
-    token: 'GitHub token', tokenPlaceholder: 'ghp_… or github_pat_…',
-    tokenDesc: 'To upload or delete photos right in the browser, a token with write access to this repository is needed. The token stays in this browser only.',
-    tokenSave: 'Save token', tokenSaved: 'Token saved', tokenCleared: 'Token cleared',
-    tokenNeeded: 'Add a GitHub token in Settings first', lockNow: 'Lock now',
+    syncTitle: 'Connection',
+    syncDesc: 'This library is served by gallery.ainus.dev. The passcode alone lets you upload and delete, and favorites follow you to every device.',
+    tokenNeeded: 'Unlock the library first', lockNow: 'Lock now',
     info: 'Info', download: 'Download', delete: 'Delete', favAdd: 'Favorite', favRemove: 'Unfavorite',
     zoom: 'Zoom', close: 'Close',
     sheetPrompt: 'Prompt', sheetModel: 'Model', sheetRes: 'Resolution', sheetDate: 'Captured',
@@ -546,8 +540,38 @@ const state = {
   fullsPending: new Map(),
   favs: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')),
   repo: localStorage.getItem(REPO_KEY) || DEFAULT_REPO,
+  pass: sessionStorage.getItem(PASS_KEY) || '',
   lightbox: null,
 };
+
+/* ------------------------------------------------------------------- server */
+function apiHeaders(extra) {
+  const pass = state.pass || sessionStorage.getItem(PASS_KEY) || '';
+  return Object.assign({ 'X-Gallery-Passcode': pass }, extra || {});
+}
+async function apiFetch(path, opts = {}) {
+  const init = Object.assign({ cache: 'no-store' }, opts);
+  init.headers = apiHeaders(opts.headers);
+  const res = await fetch(path, init);
+  if (!res.ok) {
+    const err = new Error('api-' + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  return res;
+}
+function setManifest(json) {
+  state.manifest = json;
+  const items = (json && json.items) || [];
+  state.items = items.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (items.some(i => 'fav' in i)) state.favs = new Set(items.filter(i => i.fav).map(i => i.id));
+}
+async function adoptManifest(b64) {
+  const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const json = JSON.parse(new TextDecoder().decode(await unseal(state.mkRaw, raw, 'manifest')));
+  setManifest(json);
+  renderShell(); render();
+}
 
 /* --------------------------------------------------------- encrypted fetch */
 async function fetchSealed(path, aad, bust) {
@@ -564,9 +588,9 @@ async function objectUrlFor(item, kind) {
   if (map.has(item.id)) return map.get(item.id);
   if (pend.has(item.id)) return pend.get(item.id);
   const aad = (kind === 'full' ? 'photo:' : 'thumb:') + item.id;
-  const path = kind === 'full' ? item.src : item.thumb;
   const p = (async () => {
-    const bytes = await fetchSealed(path, aad, item.hash || item.id);
+    const res = await apiFetch(`/api/blob?id=${encodeURIComponent(item.id)}&k=${kind === 'full' ? 'full' : 'thumb'}`);
+    const bytes = await unseal(state.mkRaw, new Uint8Array(await res.arrayBuffer()), aad);
     const mime = kind === 'full' ? (item.mime || 'image/jpeg') : 'image/jpeg';
     const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
     map.set(item.id, url);
@@ -629,7 +653,9 @@ async function submitPin() {
     const keyBlob = new Uint8Array(await (await fetch('key.enc?v=' + Date.now(), { cache: 'no-store' })).arrayBuffer());
     state.mkRaw = await unseal(kek, keyBlob, 'mk');
     state.mk = await crypto.subtle.importKey('raw', state.mkRaw, 'AES-GCM', false, ['decrypt', 'encrypt']);
+    state.pass = entered;
     sessionStorage.setItem(SESSION_KEY, b64e(state.mkRaw));
+    sessionStorage.setItem(PASS_KEY, entered);
     await openGallery();
   } catch (err) {
     console.warn(err);
@@ -657,10 +683,11 @@ async function loadManifest(retry = false) {
   const main = $('#main');
   if (!retry) main.innerHTML = `<div class="status"><div class="spinner"></div><p>${t('loading')}</p></div>`;
   try {
-    const bytes = await fetchSealed('manifest.enc', 'manifest', state.manifest ? state.manifest.updated : Date.now());
-    state.manifest = JSON.parse(new TextDecoder().decode(bytes));
-    state.items = (state.manifest.items || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    render();
+    const res = await apiFetch('/api/manifest', { headers: { 'Accept': 'application/octet-stream' } });
+    const sealed = new Uint8Array(await res.arrayBuffer());
+    const bytes = await unseal(state.mkRaw, sealed, 'manifest');
+    setManifest(JSON.parse(new TextDecoder().decode(bytes)));
+    renderShell(); render();
   } catch (err) {
     console.warn(err);
     const msg = err.message === 'http-404' ? t('notReady') : t('errorTitle');
@@ -690,7 +717,6 @@ function renderShell() {
   $('#fileInput').setAttribute('aria-label', t('upload'));
   $('#uploadBtn').setAttribute('aria-label', t('upload'));
   $('#searchInput').placeholder = t('searchPlaceholder');
-  $('#tokenInput').placeholder = t('tokenPlaceholder');
   $('#langList').innerHTML = '';
   LANGS.forEach(code => {
     const b = el('button', 'opt');
@@ -989,7 +1015,8 @@ function openViewerById(id) {
 
 /* --------------------------------------------------------------- fav / info */
 function toggleFav(item) {
-  if (state.favs.has(item.id)) state.favs.delete(item.id); else state.favs.add(item.id);
+  const on = !state.favs.has(item.id);
+  if (on) state.favs.add(item.id); else state.favs.delete(item.id);
   localStorage.setItem(FAV_KEY, JSON.stringify([...state.favs]));
   const pswp = state.lightbox?.pswp;
   if (pswp) renderViewerBar(pswp);
@@ -1000,6 +1027,13 @@ function toggleFav(item) {
     if (state.favs.has(item.id) && !h) gridTile.appendChild(el('div', 'heart', ICON.heart));
     if (!state.favs.has(item.id) && h) h.remove();
   }
+  // keep the star on the server so every device sees the same favorites
+  apiFetch('/api/favorite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: item.id, fav: on })
+  }).then(r => r.json()).then(j => { if (j.manifest) adoptManifest(j.manifest); })
+    .catch(err => console.warn('favorite sync failed', err));
 }
 
 let infoItem = null, confirming = false;
@@ -1041,16 +1075,17 @@ async function downloadItem(item) {
 
 /* ---------------------------------------------------------------- deletion */
 async function deleteItem(item) {
-  const pat = localStorage.getItem(TOKEN_KEY);
-  if (!pat) { closeSheets(); toast(t('tokenNeeded')); openMenu(); return; }
+  if (!state.pass) { closeSheets(); toast(t('tokenNeeded')); return; }
   try {
-    await ghDelete(item.thumb);
-    await ghDelete(item.src);
-    const manifest = state.manifest;
-    manifest.items = manifest.items.filter(i => i.id !== item.id);
-    await pushManifest(manifest);
-    state.items = state.items.filter(i => i.id !== item.id);
+    const res = await apiFetch('/api/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: item.id })
+    });
+    const out = await res.json();
+    await adoptManifest(out.manifest);
     state.favs.delete(item.id);
+    localStorage.setItem(FAV_KEY, JSON.stringify([...state.favs]));
     state.lightbox?.pswp?.close();
     closeSheets();
     renderShell(); render();
@@ -1061,102 +1096,52 @@ async function deleteItem(item) {
   }
 }
 
-/* ------------------------------------------------------------------ GitHub */
-const apiBase = () => `https://api.github.com/repos/${state.repo}/contents/`;
-async function ghHeaders() {
-  const pat = localStorage.getItem(TOKEN_KEY);
-  if (!pat) throw new Error('no-token');
-  return { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-}
-async function ghSha(path) {
-  const res = await fetch(apiBase() + path + '?t=' + Date.now(), { headers: await ghHeaders(), cache: 'no-store' });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error('gh-' + res.status);
-  return (await res.json()).sha;
-}
-async function ghPut(path, bytes, message) {
-  const headers = await ghHeaders();
-  const sha = await ghSha(path);
-  const body = { message, content: b64e(bytes), branch: 'main' };
-  if (sha) body.sha = sha;
-  const res = await fetch(apiBase() + path, { method: 'PUT', headers, body: JSON.stringify(body) });
-  if (!res.ok) throw new Error('gh-put-' + res.status + ' ' + (await res.text()).slice(0, 200));
-  return res.json();
-}
-async function ghDelete(path) {
-  const headers = await ghHeaders();
-  const sha = await ghSha(path);
-  if (!sha) return;
-  const res = await fetch(apiBase() + path, {
-    method: 'DELETE', headers,
-    body: JSON.stringify({ message: 'delete ' + path, sha, branch: 'main' })
-  });
-  if (!res.ok) throw new Error('gh-del-' + res.status);
-}
-async function pushManifest(manifest) {
-  manifest.version = 1;
-  manifest.updated = new Date().toISOString();
-  manifest.items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const bytes = enc.encode(JSON.stringify(manifest));
-  await ghPut('manifest.enc', await seal(state.mk, bytes, 'manifest'), `manifest: ${manifest.items.length} photo(s)`);
-  state.manifest = manifest;
-  state.items = manifest.items.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-}
-
 /* ------------------------------------------------------------------ upload */
 async function uploadFiles(files) {
-  const list = [...files].filter(f => f.type.startsWith('image/'));
+  const list = [...files].filter(f => f.type.startsWith('image/') || /\.(hei[cf]|avif)$/i.test(f.name || ''));
   if (!list.length) return;
-  const pat = localStorage.getItem(TOKEN_KEY);
-  if (!pat) { toast(t('tokenNeeded')); openMenu(); return; }
-  const manifest = JSON.parse(JSON.stringify(state.manifest));
+  if (!state.pass) { toast(t('tokenNeeded')); return; }
   let done = 0;
   for (const file of list) {
     try {
       toast(t('uploading', { i: done + 1, n: list.length }), 60000);
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const bmp = await createImageBitmap(file).catch(() => null);
-      const w = bmp ? bmp.width : 0, h = bmp ? bmp.height : 0;
-      const hash = await sha256hex(bytes);
-      if (manifest.items.some(i => i.hash === hash)) { done++; continue; }
-      const thumb = await makeThumb(file, bmp);
-      const pid = stampId();
-      await ghPut(`photos/${pid}.enc`, await seal(state.mk, bytes, 'photo:' + pid), `photo: ${file.name}`);
-      await ghPut(`thumbs/${pid}.enc`, await seal(state.mk, thumb, 'thumb:' + pid), `thumb: ${file.name}`);
-      manifest.items.push({
-        id: pid, date: new Date(file.lastModified || Date.now()).toISOString(),
-        w, h, mime: file.type || 'image/jpeg', size: bytes.length, hash,
-        name: file.name, model: '', prompt: '',
-        src: `photos/${pid}.enc`, thumb: `thumbs/${pid}.enc`, thumbW: 400, thumbH: 400
+      const body = await prepUpload(file);
+      const q = new URLSearchParams({
+        name: file.name || 'photo.jpg',
+        date: new Date(file.lastModified || Date.now()).toISOString()
       });
+      const res = await apiFetch('/api/upload?' + q.toString(), {
+        method: 'POST',
+        headers: { 'Content-Type': body.type || 'application/octet-stream' },
+        body
+      });
+      const out = await res.json();
+      if (out.manifest) await adoptManifest(out.manifest);
       done++;
     } catch (err) {
       console.warn('upload failed', file.name, err);
       toast(t('uploadFail'));
     }
   }
-  await pushManifest(manifest);
   renderShell(); render();
   toast(t('uploadDone', done));
 }
-function stampId() {
-  const d = new Date();
-  const p = (n, l = 2) => String(n).padStart(l, '0');
-  const rand = [...crypto.getRandomValues(new Uint8Array(3))].map(b => b.toString(16).padStart(2, '0')).join('');
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${rand}`;
-}
-async function makeThumb(file, bmp) {
-  bmp = bmp || await createImageBitmap(file);
-  const S = 400;
-  const scale = Math.max(S / bmp.width, S / bmp.height);
-  const cw = bmp.width * scale, ch = bmp.height * scale;
+
+/* Vercel caps a request body near 4.5 MB, so a big camera file is scaled down
+   once, in the browser, before it goes up. Small files are sent untouched. */
+async function prepUpload(file) {
+  const LIMIT = 3.2 * 1024 * 1024;
+  if (file.size <= LIMIT) return file;
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) return file;
+  const MAX = 2560;
+  const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement('canvas');
-  canvas.width = S; canvas.height = S;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bmp, (S - cw) / 2, (S - ch) / 2, cw, ch);
-  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82));
-  return new Uint8Array(await blob.arrayBuffer());
+  canvas.width = Math.max(1, Math.round(bmp.width * scale));
+  canvas.height = Math.max(1, Math.round(bmp.height * scale));
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+  return blob && blob.size < file.size ? blob : file;
 }
 
 /* ------------------------------------------------------------- fallback view */
@@ -1194,7 +1179,6 @@ function closeSheets() {
   confirming = false;
 }
 function openMenu() {
-  $('#tokenInput').value = localStorage.getItem(TOKEN_KEY) ? '••••••••••••••••' : '';
   openSheet('#menuSheet');
 }
 
@@ -1216,15 +1200,10 @@ $('#infoDelete').addEventListener('click', () => {
   if (!confirming) { confirming = true; drawInfo(); return; }
   if (infoItem) deleteItem(infoItem);
 });
-$('#tokenSave').addEventListener('click', () => {
-  const v = $('#tokenInput').value.trim();
-  if (!v || v.startsWith('•')) { closeSheets(); return; }
-  localStorage.setItem(TOKEN_KEY, v);
-  toast(t('tokenSaved'));
-  closeSheets();
-});
 $('#lockNow').addEventListener('click', () => {
   sessionStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(PASS_KEY);
+  state.pass = '';
   location.reload();
 });
 $('#searchBtn').addEventListener('click', () => {
@@ -1254,8 +1233,10 @@ window.addEventListener('scroll', () => {
   applyI18nDom();
   renderShell();
   const saved = sessionStorage.getItem(SESSION_KEY);
-  if (saved) {
+  const savedPass = sessionStorage.getItem(PASS_KEY);
+  if (saved && savedPass) {
     try {
+      state.pass = savedPass;
       state.mkRaw = b64d(saved);
       state.mk = await crypto.subtle.importKey('raw', state.mkRaw, 'AES-GCM', false, ['decrypt', 'encrypt']);
       await openGallery();
