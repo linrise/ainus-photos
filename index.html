@@ -724,6 +724,8 @@ function setLang(code) {
   document.documentElement.lang = lang;
   applyI18nDom();
   renderShell(); render(); relabelStatic();
+  const openPswp = state.lightbox && state.lightbox.pswp;
+  if (openPswp) renderViewerBar(openPswp);
   toast(t('langChanged'));
 }
 function relabelStatic() {
