@@ -515,8 +515,9 @@ async function deriveKEK(pass, saltB64, iterations) {
 async function sha256hex(u8) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', u8))); }
 
 async function unseal(rawKey, blob, aad) {
-  if (blob.length < 21 || hex(blob.slice(0, 8)) !== hex(MAGIC)) throw new Error('bad-magic');
-  const iv = blob.slice(8, 20), ct = blob.slice(20);
+  const H = MAGIC.length;
+  if (blob.length < H + 12 + 16 || hex(blob.slice(0, H)) !== hex(MAGIC)) throw new Error('bad-magic');
+  const iv = blob.slice(H, H + 12), ct = blob.slice(H + 12);
   const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, key, ct);
   return new Uint8Array(pt);
@@ -524,8 +525,8 @@ async function unseal(rawKey, blob, aad) {
 async function seal(mkKey, bytes, aad) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, mkKey, bytes));
-  const out = new Uint8Array(8 + 12 + ct.length);
-  out.set(MAGIC, 0); out.set(iv, 8); out.set(ct, 20);
+  const out = new Uint8Array(MAGIC.length + 12 + ct.length);
+  out.set(MAGIC, 0); out.set(iv, MAGIC.length); out.set(ct, MAGIC.length + 12);
   return out;
 }
 
