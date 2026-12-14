@@ -393,7 +393,7 @@ const I18N = {
     appTitle: '사진', library: '보관함', favorites: '즐겨찾기', yearsMonths: '연/월',
     lockSub: '패스코드를 입력하세요', lockError: '패스코드가 올바르지 않습니다',
     lockUnlocking: '잠금을 해제하는 중…', lockFoot: '보관함은 암호화되어 있습니다',
-    searchPlaceholder: '프롬프트 · 파일명 · 날짜 검색', cancel: '취소', done: '완료', search: '검색',
+    searchPlaceholder: '프롬프트 · 파일명 · 날짜 검색', cancel: '취소', done: '완료', search: '검색', backspace: '지우기',
     photoCount: n => `사진 ${n}장`, upload: '업로드', uploading: '업로드 중… {i}/{n}',
     uploadDone: n => `${n}장을 올렸습니다`, uploadFail: '업로드에 실패했습니다',
     settings: '설정', language: '언어', theme: '테마', themeAuto: '자동', themeLight: '라이트', themeDark: '다크',
@@ -418,7 +418,7 @@ const I18N = {
     appTitle: 'Медиатека', library: 'Медиатека', favorites: 'Избранное', yearsMonths: 'Год/Месяц',
     lockSub: 'Введите код-пароль', lockError: 'Неверный код-пароль',
     lockUnlocking: 'Разблокировка…', lockFoot: 'Медиатека зашифрована',
-    searchPlaceholder: 'Поиск: промпт, имя файла, дата', cancel: 'Отмена', done: 'Готово', search: 'Поиск',
+    searchPlaceholder: 'Поиск: промпт, имя файла, дата', cancel: 'Отмена', done: 'Готово', search: 'Поиск', backspace: 'Удалить символ',
     photoCount: n => `${n} фото`, upload: 'Загрузить', uploading: 'Загрузка… {i}/{n}',
     uploadDone: n => `Загружено фото: ${n}`, uploadFail: 'Не удалось загрузить',
     settings: 'Настройки', language: 'Язык', theme: 'Тема', themeAuto: 'Авто', themeLight: 'Светлая', themeDark: 'Тёмная',
@@ -443,7 +443,7 @@ const I18N = {
     appTitle: 'Photos', library: 'Library', favorites: 'Favorites', yearsMonths: 'Years/Months',
     lockSub: 'Enter passcode', lockError: 'Incorrect passcode',
     lockUnlocking: 'Unlocking…', lockFoot: 'This library is encrypted',
-    searchPlaceholder: 'Search prompt, file name, date', cancel: 'Cancel', done: 'Done', search: 'Search',
+    searchPlaceholder: 'Search prompt, file name, date', cancel: 'Cancel', done: 'Done', search: 'Search', backspace: 'Delete',
     photoCount: n => `${n} photo${n === 1 ? '' : 's'}`, upload: 'Upload', uploading: 'Uploading… {i}/{n}',
     uploadDone: n => `Uploaded ${n} photo${n === 1 ? '' : 's'}`, uploadFail: 'Upload failed',
     settings: 'Settings', language: 'Language', theme: 'Theme', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
@@ -586,7 +586,10 @@ function buildKeypad() {
   pad.innerHTML = '';
   keys.forEach(k => {
     const b = el('button', 'key' + (k === '' ? ' blank' : k === 'del' ? ' del' : ''));
-    if (k === 'del') b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M9 5h9.5A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19H9L3.6 12.6a.9.9 0 0 1 0-1.2z"/><path d="m12 9.5 5 5m0-5-5 5"/></svg>';
+    if (k === 'del') {
+      b.setAttribute('aria-label', t('backspace'));
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M9 5h9.5A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19H9L3.6 12.6a.9.9 0 0 1 0-1.2z"/><path d="m12 9.5 5 5m0-5-5 5"/></svg>';
+    }
     else b.textContent = k;
     if (k !== '') b.addEventListener('click', () => pressKey(k));
     pad.appendChild(b);
