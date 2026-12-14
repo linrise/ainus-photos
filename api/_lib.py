@@ -218,6 +218,77 @@ class Store:
         if status not in (200, 204):
             raise RuntimeError("github delete %s: %s %s" % (path, status, raw[:200]))
 
+    # -- one commit for many files ----------------------------------------- #
+    def _git_json(self, method: str, path: str, body=None) -> dict:
+        status, raw = self._gh(method, path, body)
+        if status not in (200, 201):
+            raise RuntimeError("github %s %s: %s %s" % (method, path, status, raw[:200]))
+        return json.loads(raw) if raw else {}
+
+    def commit(self, puts: dict | None = None, deletes: list | None = None,
+               message: str = "update", expect: dict | None = None,
+               attempts: int = 3) -> str:
+        """Write/remove many paths in ONE commit through the Git Data API.
+
+        `expect` maps path -> blob sha that the caller read; the commit only goes
+        through if the branch still holds exactly those blobs, so a concurrent
+        upload or delete makes it retry instead of silently overwriting.
+        Faster and race-free compared with one Contents-API call per file.
+        """
+        puts, deletes, expect = puts or {}, deletes or [], expect or {}
+        if self.local:
+            for path in deletes:
+                full = self._local_path(path)
+                if os.path.exists(full):
+                    os.remove(full)
+            for path, data in puts.items():
+                full = self._local_path(path)
+                os.makedirs(os.path.dirname(full) or ".", exist_ok=True)
+                with open(full, "wb") as fh:
+                    fh.write(data)
+            return "local"
+        if not self.token:
+            raise RuntimeError("GH_TOKEN is not configured")
+        for attempt in range(attempts):
+            head = self._git_json("GET", "git/ref/heads/%s" % self.branch)
+            parent = head["object"]["sha"]
+            tree = self._git_json("GET", "git/commits/%s" % parent)["tree"]["sha"]
+            if expect:
+                entries = self._git_json("GET", "git/trees/%s" % tree).get("tree", [])
+                now = {e.get("path"): e.get("sha") for e in entries}
+                stale = [p for p, sha in expect.items() if now.get(p) != sha]
+                if stale:
+                    if attempt == attempts - 1:
+                        raise Conflict(", ".join(stale))
+                    time.sleep(0.5 * (attempt + 1))
+                    continue
+            entries = []
+            for path, data in puts.items():
+                blob = self._git_json("POST", "git/blobs",
+                                      {"content": base64.b64encode(data).decode(),
+                                       "encoding": "base64"})
+                entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+            for path in deletes:
+                entries.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
+            if not entries:
+                return parent
+            new_tree = self._git_json("POST", "git/trees",
+                                      {"base_tree": tree, "tree": entries})["sha"]
+            new_commit = self._git_json("POST", "git/commits",
+                                        {"message": message, "tree": new_tree,
+                                         "parents": [parent]})["sha"]
+            status, raw = self._gh("PATCH", "git/refs/heads/%s" % self.branch,
+                                   {"sha": new_commit, "force": False})
+            if status in (200, 201):
+                return new_commit
+            if status in (409, 422):
+                if attempt == attempts - 1:
+                    raise Conflict("heads/%s" % self.branch)
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            raise RuntimeError("github ref update: %s %s" % (status, raw[:200]))
+        raise Conflict("heads/%s" % self.branch)
+
 
 STORE = Store()
 
@@ -471,6 +542,7 @@ def meta_response(handler) -> None:
             "GET  /api/blob?id=<id>&k=full|thumb": "encrypted picture bytes",
             "POST /api/upload": "raw image body; ?name= &model= &prompt= &date=",
             "POST /api/delete": {"id": "..."},
+            "POST /api/delete (many)": {"ids": ["...", "..."]},
             "POST /api/favorite": {"id": "...", "fav": True},
         },
     })

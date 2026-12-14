@@ -112,6 +112,7 @@ img{display:block}
   color:var(--accent);transition:background .15s ease;
 }
 .icon-btn:hover{background:var(--chip)}
+.icon-btn[hidden]{display:none}
 .icon-btn:active{background:var(--chip2)}
 .icon-btn svg{width:22px;height:22px}
 .lang-btn{
@@ -121,11 +122,12 @@ img{display:block}
 .lang-btn svg{width:15px;height:15px;opacity:.8}
 .lang-btn:active{background:var(--chip2)}
 
-/* segmented control */
-.seg-wrap{display:flex;justify-content:flex-start;padding:2px 16px 10px}
-.seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--chip);max-width:360px;width:100%}
+/* segmented control — four equal columns, full width */
+.seg-wrap{display:flex;justify-content:stretch;padding:2px 16px 10px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border-radius:9px;background:var(--chip);width:100%;max-width:none}
 .seg button{
-  flex:1;height:30px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text2);
+  display:block;width:100%;min-width:0;height:32px;border-radius:7px;padding:0 3px;
+  font-size:clamp(11px,3.1vw,13px);font-weight:600;color:var(--text2);letter-spacing:-.01em;
   transition:background .16s ease,color .16s ease,box-shadow .16s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .seg button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -171,6 +173,34 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .tile .skel{position:absolute;inset:0;background:linear-gradient(100deg,var(--bg2) 30%,var(--bg3) 50%,var(--bg2) 70%);background-size:220% 100%;animation:sh 1.5s linear infinite}
 @keyframes sh{from{background-position:140% 0}to{background-position:-40% 0}}
 .tile .badge{position:absolute;right:4px;top:4px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 5px;backdrop-filter:blur(4px)}
+
+/* selection mode */
+.tile .pick{
+  position:absolute;left:5px;top:5px;width:23px;height:23px;border-radius:50%;
+  border:1.6px solid rgba(255,255,255,.9);background:rgba(0,0,0,.22);
+  display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.35);transition:background .14s ease,border-color .14s ease,transform .14s ease;
+}
+.tile .pick svg{width:14px;height:14px;opacity:0;transition:opacity .14s ease}
+.tile.on .pick{background:#0a84ff;border-color:#0a84ff;transform:scale(1.06)}
+.tile.on .pick svg{opacity:1}
+.tile.on img{transform:scale(.94)}
+.tile.on::after{content:"";position:absolute;inset:0;background:rgba(10,132,255,.26);pointer-events:none}
+body.sel-mode main{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.selbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:120;display:none;align-items:center;gap:8px;
+  padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);
+  background:color-mix(in srgb,var(--card) 92%,transparent);border-top:.5px solid var(--line);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+}
+.selbar.on{display:flex}
+.selbar-count{flex:1;text-align:center;font-size:13.5px;font-weight:600;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.selbar-act,.selbar-del{height:38px;padding:0 14px;border-radius:19px;font-size:14px;font-weight:600;white-space:nowrap;flex:0 0 auto}
+.selbar-act{background:var(--chip);color:var(--text)}
+.selbar-act:active{background:var(--chip2)}
+.selbar-del{background:#ff3b30;color:#fff}
+.selbar-del:disabled{opacity:.4;pointer-events:none}
+@media (max-width:360px){.selbar{padding-left:10px;padding-right:10px;gap:6px}.selbar-act,.selbar-del{padding:0 10px;font-size:13px}.selbar-count{font-size:12.5px}}
 
 /* empty / status */
 .status{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16vh 32px;text-align:center;color:var(--text3)}
@@ -293,12 +323,17 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .gen-chip small{opacity:.6;font-size:11px;margin-left:4px;font-weight:400}
 .gen-text{width:100%;border-radius:12px;border:.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:14.5px;line-height:1.45;color:var(--text);outline:none;resize:vertical;font-family:inherit}
 .gen-text:focus{border-color:var(--accent)}
-.gen-drop{position:relative;border:1.5px dashed var(--line);border-radius:12px;min-height:92px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,background .15s;overflow:hidden}
+.gen-drop{position:relative;border:1.5px dashed var(--line);border-radius:12px;min-height:92px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,background .15s;padding:8px}
 .gen-drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .gen-drop-empty{font-size:13px;color:var(--text3);padding:24px 12px;text-align:center;line-height:1.5}
-.gen-thumb-wrap{position:relative;width:100%;display:flex;justify-content:center;padding:8px}
-.gen-thumb-wrap img{max-height:180px;max-width:100%;border-radius:8px;object-fit:contain}
-.gen-thumb-del{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.gen-refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%}
+@media (max-width:420px){.gen-refs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gen-ref{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:var(--bg2)}
+.gen-ref img{width:100%;height:100%;object-fit:cover;display:block}
+.gen-ref-del{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center}
+.gen-ref-add{aspect-ratio:1/1;border-radius:9px;border:1.5px dashed var(--line);color:var(--text3);font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;background:transparent}
+.gen-ref-add:active{border-color:var(--accent);color:var(--accent)}
+.gen-refs-note{grid-column:1/-1;font-size:11.5px;color:var(--text3);text-align:left}
 .gen-strength{display:flex;flex-direction:column;gap:4px;margin-top:4px}
 .gen-strength.hide{display:none}
 .gen-strength-h{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3)}
@@ -376,6 +411,9 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
         <button class="icon-btn" id="searchBtn" aria-label="검색">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
         </button>
+        <button class="icon-btn" id="selectBtn" aria-label="선택" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.8L16 9.6"/></svg>
+        </button>
         <button class="icon-btn" id="uploadBtn" aria-label="업로드">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="m6 12 6-6 6 6"/><path d="M5 21h14"/></svg>
         </button>
@@ -400,6 +438,23 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <div class="scrim" id="scrim"></div>
+
+<div class="selbar" id="selBar" role="toolbar">
+  <button class="selbar-act" id="selAll">전체 선택</button>
+  <span class="selbar-count" id="selCount">0장 선택됨</span>
+  <button class="selbar-del" id="selDelete" disabled>선택 삭제</button>
+</div>
+
+<!-- multi delete confirm sheet -->
+<div class="sheet" id="confirmSheet" role="dialog" aria-modal="true">
+  <div class="grabber"></div>
+  <div class="sheet-h">
+    <h2 id="confirmTitle">사진 삭제</h2>
+    <button class="done" data-close data-i18n="cancel">취소</button>
+  </div>
+  <div class="rows" id="confirmRows"></div>
+  <button class="danger-btn" id="confirmDeleteBtn" data-i18n="delete">삭제</button>
+</div>
 
 <!-- info sheet -->
 <div class="sheet" id="infoSheet" role="dialog" aria-modal="true">
@@ -468,6 +523,13 @@ const I18N = {
     sheetSize: '파일 크기', sheetName: '파일 이름', sheetId: '식별자', sheetNone: '—',
     confirmDelete: '이 사진을 삭제할까요?', confirmDeleteSub: '삭제하면 되돌릴 수 없습니다.',
     deleteDone: '삭제했습니다', deleteFail: '삭제하지 못했습니다',
+    selectMode: '선택', selectCancel: '선택 취소', selectAll: '전체 선택', selectNone: '선택 해제',
+    selectedCount: n => `${n}장 선택됨`, deleteSelected: '선택 삭제', deleting: '삭제 중… {n}장',
+    confirmDeleteMulti: n => `${n}장의 사진을 삭제할까요?`,
+    confirmDeleteMultiSub: '삭제하면 되돌릴 수 없습니다.', deleteDoneMulti: n => `${n}장을 삭제했습니다`,
+    genRefAdd: '사진 추가', genRefMulti: '여러 장 첨부할 수 있습니다',
+    genRefMax: n => `참조 사진은 ${n}장까지입니다`,
+    genRefFirstOnly: '이 모델은 첫 번째 참조 사진만 씁니다',
     empty: '사진이 없습니다', emptyFav: '즐겨찾기한 사진이 없습니다', emptySearch: '검색 결과가 없습니다',
     loading: '보관함을 불러오는 중…', errorTitle: '불러오지 못했습니다', retry: '다시 시도',
     notReady: '보관함이 아직 준비되지 않았습니다', decryptFail: '복호화 실패',
@@ -505,6 +567,13 @@ const I18N = {
     sheetSize: 'Размер файла', sheetName: 'Имя файла', sheetId: 'Идентификатор', sheetNone: '—',
     confirmDelete: 'Удалить это фото?', confirmDeleteSub: 'Это действие нельзя отменить.',
     deleteDone: 'Фото удалено', deleteFail: 'Не удалось удалить',
+    selectMode: 'Выбрать', selectCancel: 'Отменить выбор', selectAll: 'Выбрать все', selectNone: 'Снять выбор',
+    selectedCount: n => `Выбрано: ${n}`, deleteSelected: 'Удалить выбранные', deleting: 'Удаление… {n}',
+    confirmDeleteMulti: n => `Удалить выбранные фото (${n})?`,
+    confirmDeleteMultiSub: 'Это действие нельзя отменить.', deleteDoneMulti: n => `Удалено фото: ${n}`,
+    genRefAdd: 'Добавить фото', genRefMulti: 'Можно добавить несколько фото',
+    genRefMax: n => `Не более ${n} референс-фото`,
+    genRefFirstOnly: 'Эта модель использует только первое фото',
     empty: 'Нет фотографий', emptyFav: 'Нет избранных фото', emptySearch: 'Ничего не найдено',
     loading: 'Загрузка медиатеки…', errorTitle: 'Не удалось загрузить', retry: 'Повторить',
     notReady: 'Медиатека ещё не настроена', decryptFail: 'Ошибка расшифровки',
@@ -542,6 +611,13 @@ const I18N = {
     sheetSize: 'File size', sheetName: 'File name', sheetId: 'ID', sheetNone: '—',
     confirmDelete: 'Delete this photo?', confirmDeleteSub: 'This cannot be undone.',
     deleteDone: 'Deleted', deleteFail: 'Could not delete',
+    selectMode: 'Select', selectCancel: 'Cancel selection', selectAll: 'Select all', selectNone: 'Deselect all',
+    selectedCount: n => `${n} selected`, deleteSelected: 'Delete selected', deleting: 'Deleting… {n}',
+    confirmDeleteMulti: n => `Delete ${n} photos?`,
+    confirmDeleteMultiSub: 'This cannot be undone.', deleteDoneMulti: n => `Deleted ${n} photo${n === 1 ? '' : 's'}`,
+    genRefAdd: 'Add photo', genRefMulti: 'You can attach several photos',
+    genRefMax: n => `Up to ${n} reference photos`,
+    genRefFirstOnly: 'This model only uses the first photo',
     empty: 'No photos', emptyFav: 'No favorites yet', emptySearch: 'No results',
     loading: 'Loading library…', errorTitle: 'Could not load', retry: 'Try again',
     notReady: 'The library is not set up yet', decryptFail: 'Decryption failed',
@@ -596,7 +672,10 @@ const ICON = {
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.5 7l.8 12.1A1.6 1.6 0 0 0 8.9 20.6h6.2a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/></svg>',
   photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="9.6" r="1.7"/><path d="m4 17 4.8-4.6a1.6 1.6 0 0 1 2.2 0L20 19"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="m5 13 4.5 4.5L19 7"/></svg>'
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="m5 13 4.5 4.5L19 7"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7"/></svg>',
+  selOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+  selOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.8L16 9.6"/></svg>'
 };
 function toast(msg, ms = 2200) {
   const box = $('#toast'); box.textContent = msg; box.classList.add('on');
@@ -643,6 +722,8 @@ const state = {
   thumbsPending: new Map(),
   fullsPending: new Map(),
   favs: new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')),
+  sel: false,          // multi-select delete mode
+  selIds: new Set(),   // ids picked in that mode
   repo: localStorage.getItem(REPO_KEY) || DEFAULT_REPO,
   pass: sessionStorage.getItem(PASS_KEY) || '',
   lightbox: null,
@@ -809,9 +890,24 @@ function renderShell() {
     const b = el('button', null, t(key));
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(state.tab === val));
-    b.addEventListener('click', () => { state.tab = val; renderShell(); render(); });
+    b.addEventListener('click', () => {
+      if (val === 'generate' && state.sel) { state.sel = false; state.selIds.clear(); }
+      state.tab = val; renderShell(); render();
+    });
     seg.appendChild(b);
   });
+  const canSelect = state.tab !== 'generate';
+  const sbtn = $('#selectBtn');
+  if (sbtn) {
+    sbtn.hidden = !canSelect;
+    sbtn.innerHTML = state.sel ? ICON.selOn : ICON.selOff;
+    sbtn.setAttribute('aria-label', state.sel ? t('selectCancel') : t('selectMode'));
+    sbtn.setAttribute('aria-pressed', String(!!state.sel));
+  }
+  const bar = $('#selBar');
+  if (bar) bar.classList.toggle('on', !!state.sel && canSelect);
+  document.body.classList.toggle('sel-mode', !!state.sel && canSelect);
+  updateSelBar();
   $('#count').textContent = (state.tab === 'generate' || !state.items.length) ? '' : t('photoCount', state.items.length);
   $('#searchBtn').setAttribute('aria-label', t('search'));
   $('#menuBtn').setAttribute('aria-label', t('settings'));
@@ -920,7 +1016,14 @@ function render() {
       b.dataset.index = String(idx);
       b.innerHTML = `<div class="skel"></div>`;
       if (state.favs.has(it.id)) b.appendChild(el('div', 'heart', ICON.heart));
-      b.addEventListener('click', () => openViewer(idx, order));
+      if (state.sel) {
+        b.appendChild(el('div', 'pick', ICON.tick));
+        b.classList.toggle('on', state.selIds.has(it.id));
+      }
+      b.addEventListener('click', () => {
+        if (state.sel) { togglePick(it.id, b); return; }
+        openViewer(idx, order);
+      });
       tiles.appendChild(b);
       hydrateTile(b, it);
     }
@@ -1221,6 +1324,82 @@ async function deleteItem(item) {
   }
 }
 
+/* ------------------------------------------------- multi-select deletion */
+function togglePick(id, node) {
+  if (state.selIds.has(id)) state.selIds.delete(id); else state.selIds.add(id);
+  if (node) node.classList.toggle('on', state.selIds.has(id));
+  updateSelBar();
+}
+
+function updateSelBar() {
+  const n = state.selIds.size;
+  const c = $('#selCount');
+  if (c) c.textContent = t('selectedCount', n);
+  const del = $('#selDelete');
+  if (del) { del.textContent = t('deleteSelected'); del.disabled = n === 0; }
+  const all = $('#selAll');
+  if (all) {
+    const vis = visibleItems();
+    const allOn = vis.length > 0 && vis.every(it => state.selIds.has(it.id));
+    all.textContent = allOn ? t('selectNone') : t('selectAll');
+  }
+}
+
+function setSelectMode(on) {
+  state.sel = !!on;
+  if (!state.sel) state.selIds.clear();
+  renderShell(); render();
+}
+
+function selectAllVisible() {
+  const vis = visibleItems();
+  const allOn = vis.length > 0 && vis.every(it => state.selIds.has(it.id));
+  if (allOn) state.selIds.clear();
+  else vis.forEach(it => state.selIds.add(it.id));
+  renderShell(); render();
+}
+
+function askDeleteSelected() {
+  const ids = [...state.selIds];
+  if (!ids.length) return;
+  const title = t('confirmDeleteMulti', ids.length);
+  $('#confirmTitle').textContent = t('delete');
+  $('#confirmRows').innerHTML = `<div class="row"><div class="v"><strong>${escapeHtml(title)}</strong><br>` +
+    `<span style="color:var(--text3);font-size:13px">${escapeHtml(t('confirmDeleteMultiSub'))}</span></div></div>`;
+  openSheet('#confirmSheet');
+}
+
+async function deleteSelected() {
+  const ids = [...state.selIds];
+  if (!ids.length) { closeSheets(); return; }
+  const btn = $('#confirmDeleteBtn');
+  if (btn) btn.disabled = true;
+  try {
+    toast(t('deleting', { n: ids.length }), 60000);
+    const res = await apiFetch('/api/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids })
+    });
+    const out = await res.json();
+    // one manifest for the whole batch: adopt it instead of reloading per id
+    if (out.manifest) await adoptManifest(out.manifest);
+    else await loadManifest(true);
+    ids.forEach(id => state.favs.delete(id));
+    localStorage.setItem(FAV_KEY, JSON.stringify([...state.favs]));
+    const done = Array.isArray(out.deleted_ids) ? out.deleted_ids.length : ids.length;
+    state.selIds.clear(); state.sel = false;
+    closeSheets();
+    renderShell(); render();
+    toast(t('deleteDoneMulti', done));
+  } catch (err) {
+    console.warn('bulk delete failed', err);
+    toast(t('deleteFail'));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 /* ------------------------------------------------------------------ upload */
 async function uploadFiles(files) {
   const list = [...files].filter(f => f.type.startsWith('image/') || /\.(hei[cf]|avif)$/i.test(f.name || ''));
@@ -1305,6 +1484,19 @@ const GEN_SERVERS = [
 const GEN_DEFAULT_SERVER = GEN_SERVERS[0].url;
 const GEN_LEGACY_SERVERS = ['http://localhost:8788', 'http://127.0.0.1:8788', 'http://100.92.217.35:8788', 'localhost:8788', '100.92.217.35:8788'];
 
+const GEN_MAX_REFS = 4;
+function genInitialNeg() {
+  let saved = null;
+  try { saved = localStorage.getItem(GEN_LS.neg); } catch (e) { saved = null; }
+  if (saved === null) return '';
+  // earlier builds seeded the default negative prompt; an untouched copy means "no negative"
+  if (String(saved).trim() === GEN_DEFAULT_NEG) {
+    try { localStorage.removeItem(GEN_LS.neg); } catch (e) { }
+    return '';
+  }
+  return saved;
+}
+
 function genInitialServer() {
   let saved = '';
   try { saved = (localStorage.getItem(GEN_LS.server) || '').trim().replace(/\/+$/, ''); } catch (e) { saved = ''; }
@@ -1322,12 +1514,12 @@ const gen = {
   model: localStorage.getItem(GEN_LS.model) || 'chroma',
   size: localStorage.getItem(GEN_LS.size) || '640x960',
   steps: localStorage.getItem(GEN_LS.steps) || '',
-  neg: localStorage.getItem(GEN_LS.neg) ?? GEN_DEFAULT_NEG,
+  neg: genInitialNeg(),
   strength: localStorage.getItem(GEN_LS.strength) || '0.6',
   upload: (localStorage.getItem(GEN_LS.upload) ?? '1') === '1',
   seed: localStorage.getItem(GEN_LS.seed) || '',
   prompt: localStorage.getItem(GEN_LS.prompt) || '',
-  ref: null, phase: 'idle', jobId: null, startedAt: 0, elapsedSec: 0,
+  refs: [], phase: 'idle', jobId: null, startedAt: 0, elapsedSec: 0,
   resultUrl: null, resultName: '', uploaded: false, error: '', checked: false
 };
 if (!GEN_MODELS.some(m => m.id === gen.model)) gen.model = 'chroma';
@@ -1369,9 +1561,10 @@ function renderGenerate() {
       <div class="gen-row">
         <label class="gen-label">${t('genRef')} <span class="gen-opt">${t('genOpt')}</span></label>
         <div class="gen-drop" id="genDrop" tabindex="0" role="button" aria-label="${escapeHtml(t('genDrop'))}">
-          <input type="file" id="genFile" accept="image/*" hidden>
-          ${gen.ref
-            ? `<div class="gen-thumb-wrap"><img id="genThumb" src="${gen.ref.data}" alt=""><button id="genThumbDel" class="gen-thumb-del" aria-label="${escapeHtml(t('genRemove'))}">✕</button></div>`
+          <input type="file" id="genFile" accept="image/*" multiple hidden>
+          ${gen.refs.length ? `<div class="gen-refs">${
+            gen.refs.map((r, i) => `<div class="gen-ref"><img src="${r.data}" alt=""><button type="button" class="gen-ref-del" data-del="${i}" aria-label="${escapeHtml(t('genRemove'))}">✕</button></div>`).join('')
+          }${gen.refs.length < GEN_MAX_REFS ? `<button type="button" class="gen-ref-add" id="genAdd" aria-label="${escapeHtml(t('genRefAdd'))}">+</button>` : ''}<div class="gen-refs-note">${escapeHtml(isEdit ? t('genRefMulti') : t('genRefFirstOnly'))} · ${gen.refs.length}/${GEN_MAX_REFS}</div></div>`
             : `<div class="gen-drop-empty">${t('genDrop')}</div>`}
         </div>
         <div class="gen-strength ${isEdit ? 'hide' : ''}" id="genStrengthWrap">
@@ -1445,26 +1638,36 @@ function wireGenerate() {
   on('#genRun', 'click', genStart);
   const drop = $('#genDrop'), file = $('#genFile');
   if (drop && file) {
-    drop.addEventListener('click', e => { if (e.target.id === 'genThumbDel') return; file.click(); });
+    drop.addEventListener('click', e => {
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        e.stopPropagation(); e.preventDefault();
+        gen.refs.splice(Number(del.dataset.del), 1);
+        renderGenerate();
+        return;
+      }
+      if (gen.refs.length >= GEN_MAX_REFS) { toast(t('genRefMax', GEN_MAX_REFS)); return; }
+      file.click();
+    });
     drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
-    file.addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) readGenFile(f); e.target.value = ''; });
+    file.addEventListener('change', e => { readGenFiles(e.target.files); e.target.value = ''; });
     ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
     ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
     drop.addEventListener('drop', e => {
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) readGenFile(f);
+      const list = e.dataTransfer && e.dataTransfer.files;
+      if (list && list.length) readGenFiles(list);
     });
-    const del = $('#genThumbDel');
-    if (del) del.addEventListener('click', e => { e.stopPropagation(); gen.ref = null; renderGenerate(); });
   }
 }
 
-async function readGenFile(file) {
-  if (!file || !/^image\//.test(file.type || '')) { toast(t('genNeedImage')); return; }
+/* One reference photo -> downscaled JPEG data URL. Several photos are allowed; each
+   one is shrunk separately so the whole request stays small. */
+async function encodeGenRef(file, maxSide) {
+  if (!file || !/^image\//.test(file.type || '')) return null;
   let data = '';
   try {
     const bmp = await createImageBitmap(file);
-    const MAX = 1280;
+    const MAX = maxSide || 1280;
     const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
     const cv = document.createElement('canvas');
     cv.width = Math.max(1, Math.round(bmp.width * scale));
@@ -1474,8 +1677,24 @@ async function readGenFile(file) {
   } catch (e) {
     data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); }).catch(() => '');
   }
-  if (!data) return;
-  gen.ref = { data, name: (file.name || 'reference').replace(/\.[^.]+$/, '') + '.jpg' };
+  if (!data) return null;
+  return { data, name: (file.name || 'reference').replace(/\.[^.]+$/, '') + '.jpg' };
+}
+
+async function readGenFiles(fileList) {
+  const files = [...(fileList || [])];
+  if (!files.length) return;
+  const room = GEN_MAX_REFS - gen.refs.length;
+  if (room <= 0) { toast(t('genRefMax', GEN_MAX_REFS)); return; }
+  if (files.length > room) toast(t('genRefMax', GEN_MAX_REFS));
+  const maxSide = gen.refs.length ? 1024 : 1280;
+  const added = [];
+  for (const file of files.slice(0, room)) {
+    const ref = await encodeGenRef(file, maxSide);
+    if (ref) added.push(ref);
+  }
+  if (!added.length) { toast(t('genNeedImage')); return; }
+  gen.refs = gen.refs.concat(added).slice(0, GEN_MAX_REFS);
   renderGenerate();
 }
 
@@ -1558,7 +1777,7 @@ async function genStart() {
   const prompt = (($('#genPrompt') && $('#genPrompt').value) || '').trim();
   genSave('prompt', prompt);
   if (!prompt) { toast(t('genNeedPrompt')); return; }
-  if (gen.model === 'edit' && !gen.ref) { toast(t('genNeedImage')); return; }
+  if (gen.model === 'edit' && !gen.refs.length) { toast(t('genNeedImage')); return; }
   const steps = Math.max(1, Math.min(80, parseInt(($('#genSteps') && $('#genSteps').value) || '', 10) || genModelSteps()));
   const seed = parseInt(($('#genSeed') && $('#genSeed').value) || '', 10);
   const body = {
@@ -1568,7 +1787,13 @@ async function genStart() {
     upload_gallery: !!gen.upload
   };
   if (gen.model !== 'edit') body.strength = Number(gen.strength) || 0.6;
-  if (gen.ref) { body.image_base64 = gen.ref.data; body.image_name = gen.ref.name; }
+  if (gen.refs.length) {
+    body.images_base64 = gen.refs.map(r => r.data);
+    body.images_names = gen.refs.map(r => r.name);
+    // older node builds only read the single field, so it stays in sync with the first photo
+    body.image_base64 = gen.refs[0].data;
+    body.image_name = gen.refs[0].name;
+  }
   gen.phase = 'running'; gen.error = ''; gen.jobId = null; gen.resultUrl = null;
   gen.uploaded = false; gen.startedAt = Date.now(); gen.pollFails = 0;
   renderGenerate();
@@ -1725,8 +1950,14 @@ $('#searchCancel').addEventListener('click', () => {
 $('#searchInput').addEventListener('input', (e) => { state.query = e.target.value; render(); });
 $('#uploadBtn').addEventListener('click', () => $('#fileInput').click());
 $('#fileInput').addEventListener('change', (e) => { uploadFiles(e.target.files); e.target.value = ''; });
+$('#selectBtn').addEventListener('click', () => setSelectMode(!state.sel));
+$('#selAll').addEventListener('click', selectAllVisible);
+$('#selDelete').addEventListener('click', askDeleteSelected);
+$('#confirmDeleteBtn').addEventListener('click', deleteSelected);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeSheets();
+  if (e.key !== 'Escape') return;
+  if ($$('.sheet.on').length) { closeSheets(); return; }
+  if (state.sel) setSelectMode(false);
 });
 window.addEventListener('scroll', () => {
   $('#hdr').classList.toggle('scrolled', window.scrollY > 24);
